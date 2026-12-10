@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gran Turismo 7 – Update 1.73</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #161f30;
+            --card-border: #23324d;
+            --accent-blue: #38bdf8;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-amber: #f59e0b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 24px 16px;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #ffffff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .stat b { color: #ffffff; font-size: 1.1rem; margin-right: 4px; }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 36px;
+            margin-bottom: 16px;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 { font-size: 1.1rem; color: #ffffff; margin-bottom: 8px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .card.hero { border-color: var(--accent-red); }
+        .card.hero h3 { color: var(--accent-red); }
+
+        .card p { font-size: 0.95rem; color: #cbd5e1; margin-bottom: 10px; }
+
+        .card ul { list-style-type: none; padding-left: 0; }
+
+        .card ul li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        .card ul li::before {
+            content: "•";
+            position: absolute;
+            left: 4px;
+            color: var(--accent-blue);
+            font-weight: bold;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .card strong { color: #ffffff; }
+
+        .table-container {
+            overflow-x: auto;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+
+        th, td { padding: 14px 18px; border-bottom: 1px solid var(--card-border); }
+
+        th { background-color: rgba(35, 50, 77, 0.5); color: var(--text-main); font-weight: 700; }
+
+        tr:last-child td { border-bottom: none; }
+
+        td.muted { color: var(--text-muted); }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            white-space: nowrap;
+        }
+
+        .tag.race { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+        .actions-list { display: grid; gap: 12px; }
+
+        .action-item {
+            background-color: var(--card-bg);
+            border-left: 4px solid var(--accent-green);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--card-border);
+            border-right: 1px solid var(--card-border);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .action-item.amber { border-left-color: var(--accent-amber); }
+
+        .action-item strong { color: #ffffff; display: block; margin-bottom: 4px; }
+
+        .action-item p { font-size: 0.92rem; color: #94a3b8; margin: 0; }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--card-border);
+            padding-top: 20px;
+        }
+
+        footer a { color: var(--accent-blue); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="badge">Gran Turismo 7</div>
+        <h1>Co přináší aktualizace 1.73</h1>
+        <p>Vyšla 10. 12. 2026 – Autumn Ring, nové možnosti v lobby a GT Sophy 3.0 pro všechny</p>
+        <div class="stats">
+            <div class="stat"><b>7</b>nových aut</div>
+            <div class="stat"><b>1</b>nová trať</div>
+            <div class="stat"><b>6</b>nových eventů</div>
+            <div class="stat"><b>10</b>nových engine swapů</div>
+            <div class="stat"><b>0</b>změn BoP</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. PRO NAŠE LOBBY -->
+        <section>
+            <h2>🏁 Co se týká našeho šampionátu</h2>
+            <div class="grid">
+                <div class="card hero">
+                    <h3>Nové možnosti startovního roštu</h3>
+                    <ul>
+                        <li><strong>Podle výsledku minulého závodu</strong></li>
+                        <li><strong>Obrácený rošt podle minulého závodu</strong> – reverse grid, ideální pro druhý závod večera</li>
+                        <li><strong>Od nejnižšího PP</strong> / <strong>od nejvyššího PP</strong></li>
+                        <li><strong>Náhodně</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Další novinky v lobby</h3>
+                    <ul>
+                        <li><strong>Shuffle Race</strong> je nově i v lobby.</li>
+                        <li><strong>Varování při jízdě v protisměru</strong> v nastavení penalizací.</li>
+                        <li><strong>Žádné změny BoP</strong> – auta v BoP závodech jezdí stejně jako dosud.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. AUTA -->
+        <section>
+            <h2>🏎️ Nová auta</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Auto</th><th>Kde ho koupit</th><th>Poznámka</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>BMW 2002 Turbo '74</strong></td><td class="muted">Legend Cars</td><td><span class="tag">engine swap</span></td></tr>
+                        <tr><td><strong>BMW M5 '05</strong></td><td class="muted">Brand Central, ojetiny</td><td><span class="tag">engine swap</span></td></tr>
+                        <tr><td><strong>HRC NSX Gr.4</strong></td><td class="muted">Brand Central</td><td><span class="tag race">Gr.4</span></td></tr>
+                        <tr><td><strong>HRC Prelude Gr.3</strong></td><td class="muted">Brand Central</td><td><span class="tag race">Gr.3</span></td></tr>
+                        <tr><td><strong>Toyota GR86 Drift Car '24</strong></td><td class="muted">Brand Central</td><td><span class="tag">drift</span></td></tr>
+                        <tr><td><strong>Toyota Prius Z Plug-in Hybrid '23</strong></td><td class="muted">Brand Central</td><td class="muted">—</td></tr>
+                        <tr><td><strong>Yangwang U9 Xtreme '26</strong></td><td class="muted">Brand Central</td><td class="muted">—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. TRAŤ A EVENTY -->
+        <section>
+            <h2>🍂 Autumn Ring a nové eventy</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Autumn Ring</h3>
+                    <p>Fiktivní klasika ze starších dílů GT se vrací. Odemkne se na <strong>Collector Level 12</strong> a má čtyři varianty: <strong>Mini, East, West a GP</strong>.</p>
+                </div>
+                <div class="card">
+                    <h3>Nové eventy ve World Circuits</h3>
+                    <ul>
+                        <li>Autumn Ring Mini – Sunday Cup</li>
+                        <li>Autumn Ring – Schwarzwald League</li>
+                        <li>Autumn Ring East – World Touring Car 700</li>
+                        <li>Autumn Ring West – World Touring Car 800</li>
+                        <li>Autumn Ring GP – Gr.1 Prototype Series</li>
+                        <li>SUGO – World Touring Car 900</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. GT AUTO, SOPHY, OSTATNÍ -->
+        <section>
+            <h2>🔧 GT Auto, GT Sophy a další</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>GT Auto</h3>
+                    <ul>
+                        <li><strong>Engine swapy pro 10 aut</strong> (od Collector Level 50): BMW 2002 Turbo, M3 '97, M5 '05, Honda S2000, Lexus RC F Gr.4, Lexus LFA, Mazda RX-8 Spirit R, Nissan 180SX, Toyota Chaser a Mark II Tourer V.</li>
+                        <li><strong>Kola:</strong> nová značka AGIO a 7 nových kol OZ Racing.</li>
+                        <li><strong>Editor polepů:</strong> nové obtisky AGIO a Thrustmaster.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>GT Sophy 3.0 zdarma <span class="tag">jen PS5</span></h3>
+                    <p>AI Sophy už není jen v placeném Power Packu. Jezdí na 10 tratích: Autopolis, Fuji, Sardegna Windmills, Lake Louise, Tokyo Expressway (Central a South), Watkins Glen, Willow Springs Big Willow, Eiger Nordwand a Nordschleife.</p>
+                    <p>Ve vlastních závodech nově zvládá <strong>déšť</strong> a <strong>start z roštu</strong>.</p>
+                </div>
+                <div class="card">
+                    <h3>Další změny</h3>
+                    <ul>
+                        <li><strong>Honda je teď HRC.</strong> Stará auta, žebříčky i rekordy zůstávají.</li>
+                        <li><strong>Kavárna:</strong> sezónní menu se sbíráním aut za odměny (odemkne se po Menu Book 39) a nové rozhovory s postavami.</li>
+                        <li><strong>Family Mode</strong> – nenáročný režim pro děti a začátečníky.</li>
+                        <li><strong>Power Pack:</strong> nová obtížnost 10 chilli papriček 🌶️</li>
+                        <li><strong>Online Trials:</strong> nová drift výzva.</li>
+                        <li><strong>Scapes:</strong> nové kolekce Japanese Car Culture a Retro Lighting.</li>
+                        <li><strong>Braking Guide</strong> (dřív Braking Area) umí zobrazit značky. Upravil se i doporučený rychlostní stupeň.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. VOLANTY A FYZIKA -->
+        <section>
+            <h2>🎮 Volanty, ovladače a fyzika</h2>
+            <div class="actions-list">
+                <div class="action-item">
+                    <strong>Nové volanty</strong>
+                    <p>Hra nově podporuje MOZA R16S Ultra a Thrustmaster T-GT III.</p>
+                </div>
+                <div class="action-item">
+                    <strong>Telemetrie na displeji volantu</strong>
+                    <p>Fanatec ITM ukazuje rychlost, otáčky, rychlostní stupeň, palivo, ABS/TC, vyvážení brzd, pozici, časy kol s deltou, vlajky a odstupy na soupeře. Možná bude potřeba aktualizovat firmware. Thrustmaster T598 nově ukazuje pozici, číslo kola, časy a vlajky.</p>
+                </div>
+                <div class="action-item amber">
+                    <strong>Ovladač na šotolině</strong>
+                    <p>Upravilo se řízení na bezdrátovém ovladači v závodech na šotolině.</p>
+                </div>
+                <div class="action-item amber">
+                    <strong>Úpravy jednotlivých aut</strong>
+                    <p>Hyundai IONIQ 6 N '25 má upravený točivý moment elektromotoru, Suzuki Jimny nové výchozí nastavení podvozku a Porsche 911 Carrera RS '73 teď smí na šotolinu i sníh.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Gran Turismo 7 • Shrnutí oficiálních poznámek k aktualizaci 1.73 (drobné opravy vynechány)</p>
+        <p>Zdroj: <a href="https://www.gran-turismo.com/us/gt7/news/00_4188406.html" target="_blank" rel="noopener">gran-turismo.com</a></p>
+    </footer>
+</div>
+
+</body>
+</html>

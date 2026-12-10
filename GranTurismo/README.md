@@ -14,6 +14,7 @@ Web pro soukromý šampionát GT7. Stránky jsou statické a jsou publikované z
 | `tracks.json` | Seznam tratí pro našeptávač v administraci. |
 | `layouts.json` | Varianty tratí GT7 ke každé trati z `tracks.json` (výběr „Varianta trati“, pole `varianta` u závodu). Zdroj: databáze gt7info. |
 | `zmeny171.html` | Poznámky k aktualizaci GT7 1.71. |
+| `zmeny173.html` | Shrnutí aktualizace GT7 1.73. |
 
 ## Adresy
 
