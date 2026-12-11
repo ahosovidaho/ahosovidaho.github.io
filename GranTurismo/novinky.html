@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Novinky – GT7 Championship</title>
+<script>
+try{ if(new URLSearchParams(location.search).has("embed") || window.self!==window.top){ document.documentElement.setAttribute("data-embed",""); } }catch(e){ document.documentElement.setAttribute("data-embed",""); }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c12; --card:rgba(18,18,22,0.75); --stroke:rgba(255,255,255,0.06);
+  --blue:#0d6efd; --red:#c62828; --ink:#c9ced8; --muted:#8b919c;
+  --glow:0 0 0 1px rgba(255,255,255,0.06), 0 8px 24px rgba(0,0,0,0.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:16px}
+.back:hover{color:#fff}
+h1{font-family:Rajdhani,Inter,sans-serif;font-size:clamp(28px,4vw,38px);margin:0 0 4px;letter-spacing:.3px}
+.lead{color:var(--muted);margin:0 0 24px;font-size:15px}
+
+.list{display:grid;gap:14px}
+.item{
+  position:relative;display:block;text-decoration:none;color:inherit;
+  background:var(--card);border:1px solid var(--stroke);box-shadow:var(--glow);
+  border-radius:12px;padding:18px 20px 18px 24px;overflow:hidden;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--blue),var(--red))}
+.item:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 14px 40px rgba(0,0,0,0.45)}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;font-size:13px;color:var(--muted)}
+.tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:rgba(13,110,253,0.18);color:#7fb0ff}
+.tag[data-t="Update"]{background:rgba(198,40,40,0.2);color:#ff8a8a}
+.tag[data-t="Kampaň"]{background:rgba(245,158,11,0.18);color:#fbbf24}
+.new{font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:2px 8px;border-radius:999px}
+.item h2{font-family:Rajdhani,Inter,sans-serif;font-size:22px;margin:0 0 6px;line-height:1.2}
+.item p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.more{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:#7fb0ff}
+.empty,.err{color:var(--muted);text-align:center;padding:24px}
+
+:root[data-embed] body{background:transparent}
+:root[data-embed] .wrap{padding:8px 0 16px}
+:root[data-embed] .back{display:none}
+:root[data-embed] h1{display:none}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="sezona2026.html#novinky">← Šampionát GT7</a>
+  <h1>Novinky</h1>
+  <p class="lead">Aktuality z Gran Turisma 7 pro naši partu – nejnovější nahoře.</p>
+  <div id="list" class="list"><div class="empty">Načítám…</div></div>
+</div>
+
+<script>
+(function(){
+  var embed = document.documentElement.hasAttribute('data-embed');
+  var NEW_DAYS = 7;
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function fmt(iso){ var p=iso.split('-'); return (+p[2])+'. '+(+p[1])+'. '+p[0]; }
+
+  fetch('novinky.json',{cache:'no-cache'})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(items){
+      items.sort(function(a,b){ return a.datum<b.datum ? 1 : a.datum>b.datum ? -1 : 0; });
+      var box=document.getElementById('list');
+      if(!items.length){ box.innerHTML='<div class="empty">Zatím žádné novinky.</div>'; return; }
+      var now=Date.now();
+      box.innerHTML=items.map(function(n){
+        var fresh=(now-new Date(n.datum+'T00:00:00').getTime())/864e5 < NEW_DAYS;
+        var href=n.odkaz||n.zdroj||'#';
+        var target=n.odkaz ? (embed?'_top':'_self') : '_blank';
+        return '<a class="item" href="'+esc(href)+'" target="'+target+'"'+(n.odkaz?'':' rel="noopener"')+'>'+
+          '<div class="meta"><time datetime="'+esc(n.datum)+'">'+fmt(n.datum)+'</time>'+
+          (n.stitek?'<span class="tag" data-t="'+esc(n.stitek)+'">'+esc(n.stitek)+'</span>':'')+
+          (fresh?'<span class="new">Nové</span>':'')+'</div>'+
+          '<h2>'+esc(n.titulek)+'</h2>'+
+          (n.perex?'<p>'+esc(n.perex)+'</p>':'')+
+          '<span class="more">Číst dál →</span></a>';
+      }).join('');
+    })
+    .catch(function(){
+      document.getElementById('list').innerHTML='<div class="err">Novinky se nepodařilo načíst.</div>';
+    });
+})();
+</script>
+</body>
+</html>
