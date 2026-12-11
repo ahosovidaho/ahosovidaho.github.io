@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gran Turismo 7 – Dárky za přihlášení 2026/27</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #161f30;
+            --card-border: #23324d;
+            --accent-blue: #38bdf8;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-amber: #f59e0b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 24px 16px;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #ffffff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .stat b { color: #ffffff; font-size: 1.1rem; margin-right: 4px; }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 36px;
+            margin-bottom: 16px;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 { font-size: 1.1rem; color: #ffffff; margin-bottom: 8px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .card.hero { border-color: var(--accent-red); }
+        .card.hero h3 { color: var(--accent-red); }
+
+        .card p { font-size: 0.95rem; color: #cbd5e1; margin-bottom: 10px; }
+
+        .card ul { list-style-type: none; padding-left: 0; }
+
+        .card ul li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        .card ul li::before {
+            content: "•";
+            position: absolute;
+            left: 4px;
+            color: var(--accent-blue);
+            font-weight: bold;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .card strong { color: #ffffff; }
+
+        .table-container {
+            overflow-x: auto;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+
+        th, td { padding: 14px 18px; border-bottom: 1px solid var(--card-border); }
+
+        th { background-color: rgba(35, 50, 77, 0.5); color: var(--text-main); font-weight: 700; }
+
+        tr:last-child td { border-bottom: none; }
+
+        td.muted { color: var(--text-muted); }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            white-space: nowrap;
+        }
+
+        .tag.race { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+        .actions-list { display: grid; gap: 12px; }
+
+        .action-item {
+            background-color: var(--card-bg);
+            border-left: 4px solid var(--accent-green);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--card-border);
+            border-right: 1px solid var(--card-border);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .action-item.amber { border-left-color: var(--accent-amber); }
+
+        .action-item strong { color: #ffffff; display: block; margin-bottom: 4px; }
+
+        .action-item p { font-size: 0.92rem; color: #94a3b8; margin: 0; }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--card-border);
+            padding-top: 20px;
+        }
+
+        footer a { color: var(--accent-blue); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+    
+        .card.gold { border-color: var(--accent-amber); }
+        .card.gold h3 { color: var(--accent-amber); }
+        .period { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px; }
+        .period b { color: #ffffff; }
+        .days { display: grid; gap: 8px; }
+        .day { display: flex; align-items: center; gap: 12px; background: rgba(35,50,77,0.35); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; color: #cbd5e1; }
+        .day .num { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #0b0f19; background: var(--accent-blue); font-size: 0.85rem; }
+        .card.gold .day .num { background: var(--accent-amber); }
+        .day .star { color: var(--accent-amber); font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="badge">Gran Turismo 7</div>
+        <h1>Dárky za přihlášení přes svátky</h1>
+        <p>Dvě kampaně od 15. 12. 2026 do 4. 1. 2027 – stačí každý den zapnout hru a otevřít World Map</p>
+        <div class="stats">
+            <div class="stat"><b>2</b>kampaně</div>
+            <div class="stat"><b>1</b>dárek denně</div>
+            <div class="stat"><b>4×</b>6★ ruleta</div>
+            <div class="stat"><b>2×</b>5★ ruleta</div>
+            <div class="stat"><b>1×</b>4★ ruleta</div>
+            <div class="stat"><b>3×</b>kredity</div>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <h2>📋 Jak to funguje</h2>
+            <div class="actions-list">
+                <div class="action-item">
+                    <strong>Zapnout hru a otevřít World Map</strong>
+                    <p>Každý hráč GT7 si tak může vyzvednout jeden dárek denně. Nic dalšího není potřeba.</p>
+                </div>
+                <div class="action-item">
+                    <strong>Chodit po sobě jdoucí dny</strong>
+                    <p>Který dárek dostaneš, závisí na počtu dní v řadě, kdy se přihlásíš. Každá kampaň má pět druhů odměn.</p>
+                </div>
+                <div class="action-item amber">
+                    <strong>Lístky najdeš v Garáži → Dárky</strong>
+                    <p>Přijdou automaticky, ale mají datum platnosti. Vyber je včas, jinak propadnou.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>🎁 Co se dá získat</h2>
+            <div class="grid">
+                <div class="card gold">
+                    <h3>🎄 Vánoční kampaň</h3>
+                    <p class="period">Praha: <b>15. 12. 1:00 – 26. 12. 0:59</b><br>(UTC 15. 12. 0:00 – 25. 12. 23:59)</p>
+                    <div class="days">
+                        <div class="day"><span class="num">1.</span><span><span class="star">6★</span> ruleta – díly</span></div>
+                        <div class="day"><span class="num">2.</span><span>Lístek na kredity</span></div>
+                        <div class="day"><span class="num">3.</span><span><span class="star">6★</span> ruleta – motor</span></div>
+                        <div class="day"><span class="num">4.</span><span><span class="star">5★</span> ruleta</span></div>
+                        <div class="day"><span class="num">5.</span><span>Lístek na kredity</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>🎆 Novoroční kampaň</h3>
+                    <p class="period">Praha: <b>26. 12. 1:00 – 5. 1. 0:59</b><br>(UTC 26. 12. 0:00 – 4. 1. 23:59)</p>
+                    <div class="days">
+                        <div class="day"><span class="num">1.</span><span><span class="star">6★</span> ruleta – díly</span></div>
+                        <div class="day"><span class="num">2.</span><span><span class="star">4★</span> ruleta</span></div>
+                        <div class="day"><span class="num">3.</span><span><span class="star">6★</span> ruleta – motor</span></div>
+                        <div class="day"><span class="num">4.</span><span>Lístek na kredity</span></div>
+                        <div class="day"><span class="num">5.</span><span><span class="star">5★</span> ruleta</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>💡 Tip</h2>
+            <div class="actions-list">
+                <div class="action-item">
+                    <strong>Pět dní v řadě v každé kampani</strong>
+                    <p>Šestihvězdičkové rulety na díly a motor padají 1. a 3. den. Stačí krátce zapnout hru, třeba i bez závodu.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Gran Turismo 7 • Shrnutí oficiálního oznámení z 11. 12. 2026</p>
+        <p>Zdroj: <a href="https://www.gran-turismo.com/us/gt7/news/00_3274393.html" target="_blank" rel="noopener">gran-turismo.com</a></p>
+    </footer>
+</div>
+
+</body>
+</html>
