@@ -13,9 +13,30 @@ Web pro soukromý šampionát GT7. Stránky jsou statické a jsou publikované z
 | `cars.json` | Seznam vozů pro našeptávač v administraci. |
 | `tracks.json` | Seznam tratí pro našeptávač v administraci. |
 | `layouts.json` | Varianty tratí GT7 ke každé trati z `tracks.json` (výběr „Varianta trati“, pole `varianta` u závodu). Zdroj: databáze gt7info. |
+| `novinky.html` | Stránka Novinky (i jako záložka v `sezona2026.html`). Vypisuje položky z `novinky.json`, nejnovější nahoře. |
+| `novinky.json` | Seznam novinek. |
 | `zmeny171.html` | Poznámky k aktualizaci GT7 1.71. |
 | `zmeny173.html` | Shrnutí aktualizace GT7 1.73. |
 | `darky-svatky-2026.html` | Dárky za přihlášení přes svátky 2026/27. |
+
+## Jak přidat novinku
+
+1. Ulož článek jako samostatnou stránku do `GranTurismo/` (např. `zmeny174.html`).
+2. Přidej do `novinky.json` položku:
+
+   ```json
+   {
+     "datum": "2026-12-20",
+     "titulek": "Krátký titulek",
+     "perex": "Jedna až dvě věty, o co jde.",
+     "stitek": "Update",
+     "odkaz": "zmeny174.html",
+     "zdroj": "https://www.gran-turismo.com/..."
+   }
+   ```
+
+   Pořadí v souboru nevadí, stránka řadí podle `datum` (nejnovější nahoře). Štítky s vlastní barvou: `Update`, `Kampaň`, ostatní jsou modré. Položky mladší 7 dní dostanou značku „Nové“. Bez `odkaz` vede karta rovnou na `zdroj`.
+3. Ověř JSON: `jq . GranTurismo/novinky.json`
 
 ## Adresy
 
