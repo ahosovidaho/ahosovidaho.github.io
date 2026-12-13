@@ -838,5 +838,75 @@
    "length_m": 5281,
    "reverse": false
   }
+ ],
+ "Autumn Ring": [
+  {
+   "name": "Autumn Ring",
+   "label": "hlavní varianta",
+   "length_m": 2950,
+   "reverse": false
+  },
+  {
+   "name": "Autumn Ring - Mini",
+   "label": "Mini",
+   "length_m": 1285,
+   "reverse": false
+  },
+  {
+   "name": "Autumn Ring - East",
+   "label": "East",
+   "length_m": 5323,
+   "reverse": false
+  },
+  {
+   "name": "Autumn Ring - West",
+   "label": "West",
+   "length_m": 6350,
+   "reverse": false
+  },
+  {
+   "name": "Autumn Ring - GP",
+   "label": "GP",
+   "length_m": 8723,
+   "reverse": false
+  },
+  {
+   "name": "Autumn Ring Reverse",
+   "label": "Reverse",
+   "length_m": 2950,
+   "reverse": true
+  },
+  {
+   "name": "Autumn Ring - Mini Reverse",
+   "label": "Mini Reverse",
+   "length_m": 1285,
+   "reverse": true
+  },
+  {
+   "name": "Autumn Ring - East Reverse",
+   "label": "East Reverse",
+   "length_m": 5323,
+   "reverse": true
+  },
+  {
+   "name": "Autumn Ring - West Reverse",
+   "label": "West Reverse",
+   "length_m": 6350,
+   "reverse": true
+  },
+  {
+   "name": "Autumn Ring - GP Reverse",
+   "label": "GP Reverse",
+   "length_m": 8723,
+   "reverse": true
+  }
+ ],
+ "SUGO International Racing Course": [
+  {
+   "name": "SUGO International Racing Course",
+   "label": "hlavní varianta",
+   "length_m": 3586,
+   "reverse": false
+  }
  ]
 }

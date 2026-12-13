@@ -265,6 +265,10 @@
   },
   {
     "brand": "BMW",
+    "model": "BMW 2002 Turbo '74"
+  },
+  {
+    "brand": "BMW",
     "model": "BMW 3.0 CSL '71"
   },
   {
@@ -318,6 +322,10 @@
   {
     "brand": "BMW",
     "model": "BMW M4 Gr.4"
+  },
+  {
+    "brand": "BMW",
+    "model": "BMW M5 '05"
   },
   {
     "brand": "BMW",
@@ -986,6 +994,14 @@
   {
     "brand": "Honda",
     "model": "Honda Step WGN Spada Premium Line '23"
+  },
+  {
+    "brand": "HRC",
+    "model": "HRC NSX Gr.4"
+  },
+  {
+    "brand": "HRC",
+    "model": "HRC Prelude Gr.3"
   },
   {
     "brand": "Hyundai",
@@ -2085,6 +2101,10 @@
   },
   {
     "brand": "Toyota",
+    "model": "Toyota GR86 Drift Car '24"
+  },
+  {
+    "brand": "Toyota",
     "model": "Toyota GR86 RZ '21"
   },
   {
@@ -2202,6 +2222,10 @@
   {
     "brand": "Toyota",
     "model": "Toyota Prius G '09"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Toyota Prius Z Plug-in Hybrid '23"
   },
   {
     "brand": "Toyota",
@@ -2326,6 +2350,10 @@
   {
     "brand": "Yangwang",
     "model": "Yangwang U9 '24"
+  },
+  {
+    "brand": "Yangwang",
+    "model": "Yangwang U9 Xtreme '26"
   },
   {
     "brand": "Zagato",
