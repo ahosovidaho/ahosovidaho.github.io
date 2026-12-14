@@ -578,6 +578,12 @@ tbody tr:hover{ background: rgba(255,255,255,0.04); }
         <label for="add_laps">Počet kol</label>
         <input id="add_laps" autocomplete="off" placeholder="např. 20 kol (nebo 30 min)"/>
 
+        <label for="add_mode">Režim závodu</label>
+        <select id="add_mode" data-mode-for="add">
+          <option value="">Standardní</option>
+          <option value="shuffle">Shuffle race – auto přidělí hra náhodně (bez opotřebení a spotřeby)</option>
+        </select>
+
         <div class="row">
           <div class="col">
             <label for="add_vehicles">Povolená vozidla (odděl čárkami)</label>
@@ -705,6 +711,12 @@ tbody tr:hover{ background: rgba(255,255,255,0.04); }
               </select>
             </div>
           </div>
+
+          <label for="edit_mode">Režim závodu</label>
+          <select id="edit_mode" data-mode-for="edit">
+            <option value="">Standardní</option>
+            <option value="shuffle">Shuffle race – auto přidělí hra náhodně (bez opotřebení a spotřeby)</option>
+          </select>
 
           <div class="row">
             <div class="col"><label for="edit_tuning">Tuning</label><select id="edit_tuning"><option>ANO</option><option>NE</option></select></div>
@@ -1150,12 +1162,29 @@ function getNextScheduledRace(){
   return fut[0]||null;
 }
 
+/* === Shuffle race (GT7 1.73): hra přidělí každému auto náhodně z poolu aut, bez opotřebení
+   pneumatik a spotřeby paliva === */
+function isShuffle(r){ return (r && r.rezim) === 'shuffle'; }
+function vehiclesLabel(r){
+  const veh = escapeHtml(r.vozidla||r.vehicles||'');
+  return isShuffle(r) ? `🎲 Shuffle race${veh ? ` (pool: ${veh})` : ''}` : veh;
+}
+// Ve formuláři: shuffle = opotřebení a spotřeba 0, tankování se nepoužije; vozidla = pool pro losování
+function applyRaceMode(prefix){
+  const shuffle = $(`#${prefix}_mode`)?.value === 'shuffle';
+  const wear = $(`#${prefix}_tyreWear`), fuel = $(`#${prefix}_fuel`), refuel = $(`#${prefix}_refuel`), veh = $(`#${prefix}_vehicles`);
+  [wear, fuel, refuel].forEach(el => { if(el) el.disabled = shuffle; });
+  if(shuffle){ wear.value = '0'; fuel.value = '0'; refuel.value = ''; }
+  if(veh) veh.placeholder = shuffle ? 'pool aut, ze kterých hra losuje (nepovinné)' : "např. Toyota — GR Supra RZ '20, Porsche — 911 GT3 RS (991) '16";
+}
+document.addEventListener('change', e => { const p = e.target && e.target.dataset && e.target.dataset.modeFor; if(p) applyRaceMode(p); });
+
 function nextRaceDetailsHTML(r){
   const dt = r.datum||r.date ? new Date(r.datum||r.date) : null;
   const title = escapeHtml(r.nazev||r.name||'');
   const track = escapeHtml(trackLabel(r));
   const cat = escapeHtml(r.kategorie||r.category||'');
-  const veh = escapeHtml(r.vozidla||r.vehicles||'');
+  const veh = vehiclesLabel(r);
   const tuning = escapeHtml(r.tuning||'');
   const bop = escapeHtml(r.bop||'');
   const tyres = escapeHtml(r.pneumatiky||r.tyres||'');
@@ -1342,7 +1371,7 @@ function renderPlannedTable(){
     const title = escapeHtml(r.nazev||r.name||'');
     const track = escapeHtml(trackLabel(r));
     const cat = escapeHtml(r.kategorie||r.category||'');
-    const veh = escapeHtml(r.vozidla||r.vehicles||'');
+    const veh = vehiclesLabel(r);
     const tuning = escapeHtml(r.tuning||'');
     const bop = escapeHtml(r.bop||'');
     const tyres = escapeHtml(r.pneumatiky||r.tyres||'');
@@ -1839,7 +1868,7 @@ $('#btnDownloadICS').addEventListener('click', ()=>{
 });
 
 /* === Admin: Přidat nový závod === */
-$('#add_clear').addEventListener('click', ()=> { $('#addRaceForm').reset(); gt7FillVariant($('#add_variant'), ''); });
+$('#add_clear').addEventListener('click', ()=> { $('#addRaceForm').reset(); gt7FillVariant($('#add_variant'), ''); applyRaceMode('add'); });
 $('#addRaceForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const payload = {
@@ -1848,6 +1877,7 @@ $('#addRaceForm').addEventListener('submit', async (e)=>{
     trat: $('#add_track').value.trim(),
     varianta: $('#add_variant').value,
     pocet_kol: $('#add_laps').value.trim(),
+    rezim: $('#add_mode').value,
     vozidla: $('#add_vehicles').value.trim(),
     kategorie: $('#add_category').value,
     miniChampionship: $('#add_miniChampionship').value,
@@ -1922,6 +1952,7 @@ $('#edit_select').addEventListener('change', async ()=>{
   $('#edit_track').value=r.trat||r.track||'';
   gt7FillVariant($('#edit_variant'), r.varianta||'');
   $('#edit_laps').value=r.pocet_kol||r.laps||'';
+  $('#edit_mode').value=r.rezim||'';
   $('#edit_vehicles').value=r.vozidla||r.vehicles||'';
   $('#edit_category').value=r.kategorie||r.category||'Open';
   $('#edit_miniChampionship').value=r.miniChampionship||r.mini_championship||inferMiniChampionship(r);
@@ -1935,6 +1966,7 @@ $('#edit_select').addEventListener('change', async ()=>{
   $('#edit_pitstop').value=r.pitstop||'NE';
   $('#edit_info').value=r.info||'';
   $('#edit_youtube').value=r.youtube||r.video||'';
+  applyRaceMode('edit');
 
   // kvalifikace 1..5 + "—" + DNS
   const q = getQualiArray(r);
@@ -2134,6 +2166,7 @@ $('#editRaceForm').addEventListener('submit', async (e)=>{
     trat: $('#edit_track').value.trim(),
     varianta: $('#edit_variant').value,
     pocet_kol: $('#edit_laps').value.trim(),
+    rezim: $('#edit_mode').value,
     vozidla: $('#edit_vehicles').value.trim(),
     kategorie: $('#edit_category').value,
     miniChampionship: $('#edit_miniChampionship').value,
@@ -2171,7 +2204,7 @@ $('#editRaceForm').addEventListener('submit', async (e)=>{
   try{
     await db.collection('zavody').doc(id).set(payload,{merge:true});
     const diffs = [];
-    const keys = ['nazev','datum','trat','varianta','pocet_kol','vozidla','kategorie','tuning','bop','pneumatiky','smes','opotrebovani','spotreba','rychlost_doplneni','pitstop','info','youtube'];
+    const keys = ['nazev','datum','trat','varianta','pocet_kol','rezim','vozidla','kategorie','tuning','bop','pneumatiky','smes','opotrebovani','spotreba','rychlost_doplneni','pitstop','info','youtube'];
     keys.forEach(k=>{
       const beforeVal = before[k] ?? '';
       const afterVal = payload[k] ?? '';
@@ -2202,7 +2235,7 @@ function toCSVValue(v){
   return `"${s.replace(/"/g,'""')}"`;
 }
 function exportCSV(){
-  const headers = ['id','datum','nazev','trat','varianta','pocet_kol','kategorie','vozidla','tuning','bop','pneumatiky','smes','opotrebovani','spotreba','rychlost_doplneni','pitstop','info','youtube','kvalifikace','vysledky','result_cars','penalties'];
+  const headers = ['id','datum','nazev','trat','varianta','pocet_kol','rezim','kategorie','vozidla','tuning','bop','pneumatiky','smes','opotrebovani','spotreba','rychlost_doplneni','pitstop','info','youtube','kvalifikace','vysledky','result_cars','penalties'];
   const lines = [headers.join(',')];
   racesCache.forEach(r=>{
     const row = [
@@ -2212,6 +2245,7 @@ function exportCSV(){
       r.trat||r.track||'',
       r.varianta||'',
       r.pocet_kol||r.laps||'',
+      r.rezim||'',
       r.kategorie||r.category||'',
       r.vozidla||r.vehicles||'',
       r.tuning||'',
