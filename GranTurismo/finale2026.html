@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finále sezóny 2026</title>
+<meta name="claude:search" content="Stránka s výsledky finále sezóny 2026 v Gran Turismo 7: Shuffle race na Nordschleife v pěti rozjížďkách, průběh bodů, srovnání bodovacích systémů, konečná tabulka šampionátu se statistikami a graf vývoje bodů. Tmavý závodní vzhled s modrou a červenou.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0c12;--card:#12141b;--line:rgba(255,255,255,.08);--ink:#fff;--mute:#9aa0a6;--blue:#0d6efd;--red:#c62828;--gold:#f5c542}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rajdhani,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,56px);font-weight:700}
+h2{font-size:clamp(26px,3.5vw,34px);font-weight:700;margin-bottom:14px}
+h3{font-size:22px;font-weight:600}
+a{color:#8ab4ff}
+.band{padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:linear-gradient(120deg,rgba(13,110,253,.22),rgba(198,40,40,.22)),var(--bg);border-bottom:2px solid var(--red)}
+.kick{color:var(--mute);margin:0 0 10px}
+.lead{font-size:18px;max-width:68ch;margin:14px 0 0;color:#dfe3ea}
+.podium{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:26px;align-items:end}
+@media(max-width:640px){.podium{grid-template-columns:repeat(2,minmax(0,1fr))}.podium .p:first-child{grid-column:1/-1}}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:4px solid var(--c)}
+.p .pos{font:700 34px Rajdhani,sans-serif;color:var(--c)}
+.p .nm{font:700 22px Rajdhani,sans-serif}
+.p .pt{font-size:14px;color:var(--mute)}
+.p:first-child{background:linear-gradient(160deg,rgba(245,197,66,.18),var(--card))}
+.alt{background:#0e1017}
+.heats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.heat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.heat h3{display:flex;justify-content:space-between;align-items:baseline}
+.heat h3 span{font-size:14px;color:var(--mute);font-family:Inter,sans-serif}
+.heat ol{list-style:none;padding:0;margin:10px 0 0}
+.heat li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.heat li b{color:var(--c)}
+.heat li small{display:block;color:var(--mute);font-size:13px}
+.heat li em{font-style:normal;color:var(--mute);font-size:13px;text-align:right}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 12px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:13px;border-top:0}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td.win{color:var(--gold);font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px}
+.prog{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.track{height:22px;background:rgba(255,255,255,.04);border-radius:4px;display:flex;overflow:hidden}
+.track i{display:block;height:100%;background:var(--c);border-right:2px solid var(--bg);opacity:var(--o)}
+.prow b{text-align:right;font:700 20px Rajdhani,sans-serif}
+.legend{color:var(--mute);font-size:13px;margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font:700 34px Rajdhani,sans-serif;color:var(--c,#fff)}
+.stat span{color:var(--mute);font-size:14px}
+.text p{max-width:72ch;font-size:17px;color:#dfe3ea}
+.note{color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band hero">
+<div class="wrap">
+<p class="kick"><a href="sezona2026.html">Hric-Pic-Ma-Ma-Tama GT7 Championship 2026</a> · Vikiho závod · 17. 12. 2026 · Nürburgring Nordschleife</p>
+<h1>Ondra vyhrál finále o 74 tisícin sekundy</h1>
+<p class="lead">Shuffle race na pět rozjížděk po jednom kole, od Abarthu po Porsche 919. Ondra a Hardy skončili se shodnými 34 body, o vítězi rozhodly dvě výhry v rozjížďkách. Byla to Ondrova první výhra v sezóně.</p>
+<div class="podium" id="podium"></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<h2>Pět rozjížděk, pět různých aut</h2>
+<div class="heats" id="heats"></div>
+<p class="note">Bodování rozjížďky 12-8-4-2-0. Pomlčka u ztráty znamená, že jezdec byl v době focení výsledků ještě na trati.</p>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+<div>
+<h2>Jak se body sbíraly</h2>
+<div class="prog" id="prog"></div>
+<p class="legend">Každý dílek je jedna rozjížďka, zleva od 510 PP po 900 PP.</p>
+</div>
+<div>
+<h2>Kdyby se bodovalo jinak</h2>
+<div class="card scroll"><table id="what"></table></div>
+<p class="note">Při shodě rozhoduje počet výher v rozjížďkách, pak místo v rozjížďce s 900 PP. Bodování 10-8-6-4-2 a 5-4-3-2-1 dávají vždy stejné pořadí.</p>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Konečná tabulka 2026</h2>
+<div class="card scroll"><table id="final"></table></div>
+<div class="stats" id="stats"></div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Vývoj bodů během sezóny</h2>
+<div class="card"><svg id="chart" height="340" role="img" aria-label="Graf vývoje bodů pěti jezdců během 25 závodů"></svg></div>
+</div>
+</section>
+
+<section class="band text">
+<div class="wrap">
+<h2>Shrnutí sezóny</h2>
+<p>Viki měl titul jistý dlouho před finále a sezónu 2026 zakončil jako jasný šampion: 16 výher z 25 závodů a 23 pódií. Mimo první trojku dojel jen dvakrát. Přesto si ze sezóny všichni zapamatují hlavně její konec.</p>
+<p>Souboj o stříbro Matyho s Hardym byl příběhem léta. Po Le Mans vedl Hardy, od června do října se ve vedení vystřídali pětkrát a definitivně to rozhodla podzimní forma Matyho: v posledních osmi závodech získal 50 bodů proti Hardyho 38. Hardy si ovšem z Bazarovek odváží unikátní sérii pěti pódií z pěti závodů a ve finále byl jen kousek od výhry.</p>
+<p>Nejrychleji se ve druhé půlce sezóny zlepšoval Ondra. V posledních osmi závodech nasbíral nejvíc bodů hned po Vikim, opakovaně stál na pódiu a jezdil v první řadě, jenže 24 závodů v řadě bez výhry. To se zlomilo až v posledním kole posledního závodu: v McLarenu VGT dojel o 0,074 s před Hardyho Porsche 919 a díky dvěma výhrám v rozjížďkách bral první vítězství. Mára má za sebou těžší sezónu, ale výhru ze Special X mu nikdo nevezme.</p>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">Zdroj: výsledky na <a href="sezona2026.html">tamayo.cz</a> a fotky výsledků z finále. Bodování šampionátu 10-8-6-4-2.</div>
+</footer>
+<script>
+{
+const R=[{"d":"11. 1.","n":"NASCAR Daytona","q":["Ondra","Maty"],"r":["Hardy","Ondra","Maty","Viki","Mára"]},{"d":"22. 1.","n":"F1 Brazílie","q":["Viki","Ondra"],"r":["Viki","Hardy","Maty","Ondra","Mára"]},{"d":"30. 1.","n":"IMSA Atlanta","q":["Viki","Hardy"],"r":["Maty","Hardy","Viki","Ondra","Mára"]},{"d":"16. 2.","n":"Bazarovky Francie","q":["Viki","Maty"],"r":["Viki","Hardy","Maty","Ondra","Mára"]},{"d":"1. 3.","n":"Ondrův závod","q":["Viki","Maty"],"r":["Viki","Maty","Ondra","Hardy","Mára"]},{"d":"5. 3.","n":"NASCAR Blue Moon","q":["Ondra","Viki"],"r":["Viki","Hardy","Maty","Ondra","Mára"]},{"d":"25. 3.","n":"F1 Itálie","q":["Hardy","Ondra"],"r":["Viki","Ondra","Maty","Hardy","Mára"]},{"d":"5. 4.","n":"IMSA Fuji","q":["Hardy","Maty"],"r":["Hardy","Maty","Viki","Ondra","Mára"]},{"d":"6. 5.","n":"Bazarovky Itálie","q":["Hardy","Viki"],"r":["Viki","Maty","Hardy","Ondra","Mára"]},{"d":"18. 5.","n":"Hardyho závod","q":["Maty","Hardy"],"r":["Viki","Hardy","Maty","Mára","Ondra"]},{"d":"7. 6.","n":"NASCAR High Speed","q":["Maty","Viki"],"r":["Maty","Viki","Mára","Ondra","Hardy"]},{"d":"18. 6.","n":"F1 Japonsko","q":["Viki","Ondra"],"r":["Viki","Maty","Hardy","Ondra","Mára"]},{"d":"22. 6.","n":"IMSA Laguna Seca","q":["Hardy","Viki"],"r":["Viki","Hardy","Mára","Maty","Ondra"]},{"d":"23. 6.","n":"Bazarovky Švýcarsko","q":["Maty","Hardy"],"r":["Hardy","Maty","Viki","Ondra","Mára"]},{"d":"24. 6.","n":"Matyho závod","q":["Viki","Ondra"],"r":["Viki","Hardy","Ondra","Mára","Maty"]},{"d":"25. 6.","n":"NASCAR Northern Isle","q":["Ondra","Viki"],"r":["Maty","Ondra","Viki","Mára","Hardy"]},{"d":"5. 7.","n":"F1 Kanada","q":["Viki","Ondra"],"r":["Viki","Ondra","Hardy","Mára","Maty"]},{"d":"7. 10.","n":"IMSA Barcelona","q":["Maty","Viki"],"r":["Viki","Maty","Ondra","Mára","Hardy"]},{"d":"15. 10.","n":"Bazarovky Německo","q":["Hardy","Viki"],"r":["Viki","Hardy","Ondra","Mára","Maty"]},{"d":"22. 10.","n":"Márův závod","q":["Viki","Ondra"],"r":["Viki","Maty","Ondra","Mára","Hardy"]},{"d":"26. 10.","n":"NASCAR Special X","q":null,"r":["Mára","Viki","Maty","Ondra","Hardy"]},{"d":"17. 11.","n":"F1 Abu Dhabi","q":["Maty","Ondra"],"r":["Maty","Viki","Ondra","Hardy","Mára"]},{"d":"23. 11.","n":"IMSA Spa","q":["Ondra","Viki"],"r":["Viki","Ondra","Maty","Hardy","Mára"]},{"d":"16. 12.","n":"Bazarovky Chorvatsko","q":["Viki","Maty"],"r":["Viki","Hardy","Ondra","Maty","Mára"]},{"d":"17. 12.","n":"Vikiho závod (Shuffle)","q":null,"r":["Ondra","Hardy","Maty","Viki","Mára"]}];
+const D=['Viki','Maty','Hardy','Ondra','Mára'];
+const C={Viki:'#e53935',Maty:'#0d6efd',Hardy:'#f5a623',Ondra:'#22c55e','Mára':'#a78bfa'};
+const P=[10,8,6,4,2];
+const H=[
+ {pp:510,r:[['Ondra','Silvia Q\'s (S13) \'88','8:55,966'],['Maty','Skyline 2000GT-R \'73','+1,743'],['Mára','Mazda3 \'19','+20,871'],['Hardy','BMW i3 \'15','+25,906'],['Viki','Abarth 500 \'09','+1:19,910']]},
+ {pp:580,r:[['Hardy','300 SEL 6.8 AMG \'71','7:52,743'],['Viki','GR Corolla Morizo \'22','+23,037'],['Mára','Lancer Evo VIII MR GSR \'04','+35,064'],['Ondra','R32 GT-R Nismo \'90','+1:02,858'],['Maty','MR2 GT-S \'97','–']]},
+ {pp:660,r:[['Ondra','Viper GTS \'13','7:20,800'],['Hardy','Atenza Gr.4','+14,842'],['Mára','FT-1','+28,992'],['Viki','Murciélago LP 640 \'09','+32,060'],['Maty','Delta HF Integrale Rally \'92','+36,531']]},
+ {pp:710,r:[['Viki','Veyron 16.4 \'13','7:03,737'],['Hardy','MP4-12C \'10','+8,917'],['Maty','Corvette C7 ZR1 \'19','+40,384'],['Mára','86 Gr.B Rally','+40,749'],['Ondra','CTR3 \'07','–']]},
+ {pp:900,r:[['Maty','919 Hybrid \'16','6:14,086'],['Ondra','McLaren VGT Gr.1','+4,727'],['Hardy','919 Hybrid \'16','+4,801'],['Viki','TS050 Hybrid \'16','+9,115'],['Mára','McLaren VGT Gr.1','–']]}
+];
+const pos=n=>H.map(h=>h.r.findIndex(x=>x[0]===n)+1);
+const rank=sys=>D.map(n=>{const p=pos(n);return{n,p,s:p.reduce((a,k)=>a+sys[k-1],0),w:p.filter(k=>k===1).length}}).sort((a,b)=>b.s-a.s||b.w-a.w||a.p[4]-b.p[4]);
+const ev=rank([12,8,4,2,0]);
+const $=id=>document.getElementById(id);
+$('podium').innerHTML=ev.map((x,i)=>`<div class="p" style="--c:${C[x.n]}"><div class="pos">${i+1}.</div><div class="nm">${x.n}</div><div class="pt">${x.s} bodů · rozjížďky ${x.p.join('/')}<br>+${P[i]} do šampionátu</div></div>`).join('');
+$('heats').innerHTML=H.map((h,j)=>`<div class="heat"><h3>${h.pp} PP <span>Rozjížďka ${j+1}</span></h3><ol>${h.r.map((x,i)=>`<li style="--c:${C[x[0]]}"><span>${i+1}.</span><div><b>${x[0]}</b><small>${x[1]}</small></div><em>${x[2]}<br>${[12,8,4,2,0][i]} b</em></li>`).join('')}</ol></div>`).join('');
+const HP=[12,8,4,2,0];
+$('prog').innerHTML=ev.map(x=>`<div class="prow" style="--c:${C[x.n]}"><span>${x.n}</span><div class="track">${x.p.map((k,j)=>`<i style="width:${HP[k-1]/60*100}%;--o:${.55+j*.1}" title="${H[j].pp} PP: ${k}. místo, ${HP[k-1]} b"></i>`).join('')}</div><b>${x.s}</b></div>`).join('');
+const S=[['12-8-4-2-0',[12,8,4,2,0]],['10-8-6-4-2',[10,8,6,4,2]],['12-8-6-4-0',[12,8,6,4,0]]];
+const rs=S.map(s=>rank(s[1]));
+$('what').innerHTML=`<thead><tr><th>Místo</th><th>${S[0][0]} (skutečně)</th>${S.slice(1).map(s=>`<th>${s[0]}</th>`).join('')}</tr></thead><tbody>${D.map((_,i)=>`<tr><td>${i+1}.</td>${rs.map(r=>`<td${i===0?' class="win"':''}><span class="dot" style="--c:${C[r[i].n]}"></span>${r[i].n} ${r[i].s}</td>`).join('')}</tr>`).join('')}</tbody>`;
+document.querySelectorAll('#what th,#what td').forEach(c=>c.style.textAlign='left');
+// season stats
+const st=Object.fromEntries(D.map(n=>[n,{b:0,w:0,pod:0,pole:0,fr:0,sum:0,l8:0,cum:[]}]));
+R.forEach((r,i)=>{r.r.forEach((n,k)=>{const x=st[n];x.b+=P[k];x.sum+=k+1;if(!k)x.w++;if(k<3)x.pod++;if(i>=R.length-8)x.l8+=P[k]});D.forEach(n=>st[n].cum.push(st[n].b));if(r.q){st[r.q[0]].pole++;st[r.q[0]].fr++;st[r.q[1]].fr++}});
+const order=[...D].sort((a,b)=>st[b].b-st[a].b);
+$('final').innerHTML=`<thead><tr><th>#</th><th>Jezdec</th><th>Body</th><th>Výhry</th><th>Pódia</th><th>Pole</th><th>1. řada</th><th>Prům. místo</th><th>Body za 8 posl.</th></tr></thead><tbody>${order.map((n,i)=>{const x=st[n];return `<tr><td>${i+1}.</td><td><span class="dot" style="--c:${C[n]}"></span><b>${n}</b></td><td><b>${x.b}</b></td><td>${x.w}</td><td>${x.pod}</td><td>${x.pole}</td><td>${x.fr}</td><td>${(x.sum/R.length).toFixed(2).replace('.',',')}</td><td>${x.l8}</td></tr>`}).join('')}</tbody>`;
+$('stats').innerHTML=[
+ ['Viki',`${st.Viki.w}/${R.length}`,'výher šampiona'],
+ ['Hardy','5/5','pódií v Bazarovkách'],
+ ['Ondra','0,074 s','rozhodlo o první výhře'],
+ ['Maty','5×','výměna 2. místa s Hardym'],
+ ['Mára','Special X','jediná výhra sezóny']
+].map(s=>`<div class="stat" style="--c:${C[s[0]]}"><b>${s[1]}</b><span>${s[0]}: ${s[2]}</span></div>`).join('');
+// chart
+const svg=$('chart');
+function draw(){
+ const w=svg.clientWidth,h=340,l=40,r=100,t=16,b=36,max=Math.ceil(st.Viki.b/50)*50,n=R.length;
+ const X=i=>l+(w-l-r)*i/(n-1),Y=v=>t+(h-t-b)*(1-v/max);
+ let g='';
+ for(let v=0;v<=max;v+=50)g+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${l-8}" y="${Y(v)+4}" fill="#9aa0a6" font-size="12" text-anchor="end">${v}</text>`;
+ [0,4,9,14,19,24].forEach(i=>g+=`<text x="${X(i)}" y="${h-12}" fill="#9aa0a6" font-size="12" text-anchor="middle">${R[i].d.trim()}</text>`);
+ const ends=order.map(n=>({n,y:Y(st[n].b)}));for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+ order.forEach((n,j)=>{g+=`<polyline fill="none" stroke="${C[n]}" stroke-width="2.5" stroke-linejoin="round" points="${st[n].cum.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/><text x="${w-r+8}" y="${ends[j].y+4}" fill="${C[n]}" font-size="13" font-weight="600">${n} ${st[n].b}</text>`});
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+</body>
+</html>
