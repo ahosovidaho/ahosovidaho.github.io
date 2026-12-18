@@ -300,6 +300,41 @@ tbody tr:hover{ background: rgba(255,255,255,0.04); }
 
   <!-- STATS -->
   <section id="stats">
+  <!-- Odkaz na přehled sezóny 2026 (finale2026.html) -->
+  <a class="card season-feature" href="finale2026.html">
+    <div class="sf-text">
+      <span class="sf-kick">Sezóna 2026 · přehled</span>
+      <strong class="sf-title">Statistiky sezóny 2026</strong>
+      <span class="sf-sub">Finále na Nordschleife, konečná tabulka, karta každého jezdce, série, vzájemné souboje, kvalifikace a srovnání s rokem 2025.</span>
+      <span class="sf-chips">
+        <span><b style="color:#ff058a">Viki</b> šampion, 16 výher</span>
+        <span><b style="color:#7d85c0">Ondra</b> vyhrál finále o 0,074 s</span>
+        <span><b>5</b> různých vítězů</span>
+      </span>
+    </div>
+    <span class="sf-btn">Otevřít přehled →</span>
+  </a>
+  <style>
+  .season-feature{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-decoration:none;color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,rgba(13,110,253,.18),rgba(198,40,40,.18)),var(--gt-card)}
+  .season-feature::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--gt-blue),var(--gt-red))}
+  .season-feature:hover{border-color:rgba(255,255,255,.18)}
+  .season-feature:focus-visible{outline:2px solid var(--gt-blue);outline-offset:2px}
+  .sf-text{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 320px;padding-left:6px}
+  .sf-kick{font-size:13px;color:#9aa0a6}
+  .sf-title{font-family:Rajdhani,Inter,sans-serif;font-size:26px;line-height:1.1}
+  .sf-sub{font-size:14px;color:#c9ced8}
+  .sf-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .sf-chips span{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--gt-stroke)}
+  .sf-btn{flex:none;padding:10px 16px;border-radius:8px;background:var(--gt-blue);font-weight:600;font-size:15px}
+  </style>
+  <script>
+  if(location.hash==='#stats'){
+    window.addEventListener('DOMContentLoaded',function(){
+      document.querySelectorAll('section').forEach(function(s){ s.classList.toggle('active', s.id==='stats'); });
+      document.querySelectorAll('.tablink').forEach(function(b){ b.classList.toggle('active', b.dataset.tab==='stats'); });
+    });
+  }
+  </script>
   
 <div class="card" id="seasonCompareCard">
   <strong>Srovnávač sezón</strong>
