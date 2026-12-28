@@ -123,19 +123,20 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
     </div>
 
     <fieldset id="form" disabled style="border:0;padding:0;margin:0;min-width:0">
-      <div class="card">
-        <div class="step"><span class="n">2</span><h2>Které dvě série přidáme?</h2></div>
-        <p class="muted small" style="margin:0 0 12px">Tři série jsou pevně dané (viz níže), vyber přesně dvě další. <span id="pickCount" class="counter">0 / 2</span></p>
-        <div id="candidates" class="grid"></div>
-      </div>
-
-      <div class="step" style="margin:26px 0 12px"><span class="n">3</span><h2>Formát a tratě</h2></div>
+      <div class="step" style="margin:26px 0 12px"><span class="n">2</span><h2>Co už máme</h2></div>
       <div class="card" style="border-left:4px solid var(--red)">
         <p style="margin:0 0 10px;font-size:15px;line-height:1.55">Sezóna má zase <b>5 sérií × 5 závodů = 25 závodů</b>. Tyto tři série jsou pevně dané:</p>
         <div id="fixedPills" class="fixed" style="margin:0"></div>
-        <p class="muted small" style="margin:12px 0 0">Níže u nich a u dvou sérií, které jsi vybral v kroku 2, zvol formát a až 10 tratí. Do sezóny se dostane 5 tratí s nejvíc hlasy.</p>
+        <p class="muted small" style="margin:12px 0 0">U každé zvol formát a až 10 tratí. Do sezóny se dostane 5 tratí s nejvíc hlasy.</p>
       </div>
-      <div id="seriesBlocks"></div>
+      <div id="fixedBlocks"></div>
+
+      <div class="step" style="margin:26px 0 12px"><span class="n">3</span><h2>Které dvě série přidáme?</h2></div>
+      <div class="card">
+        <p class="muted small" style="margin:0 0 12px">Vyber přesně dvě. Pod výběrem se ti pak u nich objeví formát a tratě. <span id="pickCount" class="counter">0 / 2</span></p>
+        <div id="candidates" class="grid"></div>
+      </div>
+      <div id="newBlocks"></div>
 
       <div class="card">
         <div class="step"><span class="n">4</span><h2>Poznámka (nepovinné)</h2></div>
@@ -251,7 +252,7 @@ function updatePickUI(){
 function visibleSeries(){ return SERIES.filter(s => s.fixed || state.series.includes(s.id)); }
 
 function renderSeriesBlocks(){
-  $('#seriesBlocks').innerHTML = visibleSeries().map(s => {
+  const block = s => {
     if (s.formats.length === 1 && !state.formats[s.id]) state.formats[s.id] = s.formats[0];
     const fmt = state.formats[s.id];
     const showPP = s.pp && fmt === 'tuning';
@@ -268,9 +269,11 @@ function renderSeriesBlocks(){
       <div class="chips">${TRACKS.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`
       : `<p class="muted small" style="margin:0">Tratě vybírá autor každého závodu.</p>`}
     </div>`;
-  }).join('');
+  };
+  $('#fixedBlocks').innerHTML = SERIES.filter(x=>x.fixed).map(block).join('');
+  $('#newBlocks').innerHTML = SERIES.filter(x=>!x.fixed && state.series.includes(x.id)).map(block).join('');
 
-  $('#seriesBlocks').querySelectorAll('.series').forEach(card => {
+  document.querySelectorAll('#fixedBlocks .series, #newBlocks .series').forEach(card => {
     const id = card.dataset.s;
     card.querySelectorAll(`input[name="fmt-${id}"]`).forEach(r => r.addEventListener('change', () => {
       state.formats[id] = r.value; if (r.value !== 'tuning') delete state.pp[id]; renderSeriesBlocks();
@@ -299,7 +302,7 @@ function refreshChips(card, id){
 /* ---------- uložení ---------- */
 function validate(){
   if (!user) return 'Nahoře klikni na svoje jméno.';
-  if (state.series.length !== PICK) return `Vyber přesně ${PICK} série v kroku 2.`;
+  if (state.series.length !== PICK) return `Vyber přesně ${PICK} série v kroku 3.`;
   for (const s of visibleSeries()){
     if (!state.formats[s.id]) return `Vyber formát u série ${s.name}.`;
     if (s.pp && state.formats[s.id]==='tuning' && state.pp[s.id]==null) return `Vyber limit PP u série ${s.name}.`;
