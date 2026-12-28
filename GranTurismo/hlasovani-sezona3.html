@@ -79,6 +79,10 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{appearance:none;border:1px solid var(--stroke);background:var(--card2);color:var(--ink);font:500 13px Inter,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer}
 .chip.on{background:rgba(198,40,40,0.25);border-color:var(--red);color:#fff}
+.chip.viki{border-style:dashed;color:var(--amber)}
+.chip.viki.on{background:rgba(251,191,36,0.18);border:1px solid var(--amber);color:#fff}
+.seg .vk span{border-style:dashed;color:var(--amber)}
+.seg .vk input:checked + span{background:rgba(251,191,36,0.25);border:1px solid var(--amber);color:#fff}
 .chip:disabled{opacity:.35;cursor:not-allowed}
 
 .sticky{position:sticky;bottom:12px;z-index:5}
@@ -105,7 +109,7 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   <a class="back" href="sezona2026.html">← Šampionát GT7</a>
   <div class="kicker">Gran Turismo 7 • 3. ročník</div>
   <h1>Hlasování o podobě sezóny</h1>
-  <p class="lead">25 závodů = 5 sérií po 5 závodech. Tři série jsou dané, o dvou zbývajících rozhodneme hlasováním. U každé série vyber formát, případně limit PP, a až 5 tratí, které bys chtěl jet. Vyhrává nejvíc hlasů. Hlas můžeš kdykoli upravit – stačí se vrátit, kliknout na své jméno a uložit znovu.</p>
+  <p class="lead">25 závodů = 5 sérií po 5 závodech. Tři série jsou dané, o dvou zbývajících rozhodneme hlasováním. U každé série vyber formát, případně limit PP, a až 10 tratí, které bys chtěl jet. Vyhrává nejvíc hlasů. Hlas můžeš kdykoli upravit – stačí se vrátit, kliknout na své jméno a uložit znovu.</p>
 
   <div id="demoNote" class="demo hide">Ukázkový režim – nic se neukládá do databáze, v Výsledcích jsou smyšlené hlasy.</div>
 
@@ -123,16 +127,20 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
     </div>
 
     <fieldset id="form" disabled style="border:0;padding:0;margin:0;min-width:0">
-      <div class="card">
-        <div class="step"><span class="n">2</span><h2>Které dvě série přidáme?</h2></div>
-        <p class="muted small" style="margin:0 0 12px">Vyber přesně dvě. <span id="pickCount" class="counter">0 / 2</span></p>
-        <div id="candidates" class="grid"></div>
-        <div class="fixed"><span class="muted small">Pevně dané:</span><span id="fixedPills"></span></div>
+      <div class="step" style="margin:26px 0 12px"><span class="n">2</span><h2>Co už máme</h2></div>
+      <div class="card" style="border-left:4px solid var(--red)">
+        <p style="margin:0 0 10px;font-size:15px;line-height:1.55">Sezóna má zase <b>5 sérií × 5 závodů = 25 závodů</b>. Tyto tři série jsou pevně dané:</p>
+        <div id="fixedPills" class="fixed" style="margin:0"></div>
+        <p class="muted small" style="margin:12px 0 0">U každé zvol formát a až 10 tratí. Do sezóny se dostane 5 tratí s nejvíc hlasy.</p>
       </div>
+      <div id="fixedBlocks"></div>
 
-      <div class="step" style="margin:26px 0 12px"><span class="n">3</span><h2>Formát a tratě</h2></div>
-      <p class="muted small" style="margin:-6px 0 14px">Zobrazují se tři pevné série a ty dvě, které jsi vybral výš.</p>
-      <div id="seriesBlocks"></div>
+      <div class="step" style="margin:26px 0 12px"><span class="n">3</span><h2>Které dvě série přidáme?</h2></div>
+      <div class="card">
+        <p class="muted small" style="margin:0 0 12px">Vyber přesně dvě. Pod výběrem se ti pak u nich objeví formát a tratě. <span id="pickCount" class="counter">0 / 2</span></p>
+        <div id="candidates" class="grid"></div>
+      </div>
+      <div id="newBlocks"></div>
 
       <div class="card">
         <div class="step"><span class="n">4</span><h2>Poznámka (nepovinné)</h2></div>
@@ -178,8 +186,11 @@ const DRIVERS = [
   { id:'ondra', name:'Ondra', color:'#7d85c0' },
 ];
 const PICK = 2;           // kolik nepevných sérií se vybírá
-const MAX_TRACKS = 5;     // kolik tratí může každý zvolit na sérii
-const FORMAT_LABEL = { tuning:'S tuningem', bop:'BoP', shuffle:'Shuffle (náhodná auta)', stock:'Bez úprav (sériová auta)', autor:'Pravidla určí autor závodu' };
+const MAX_TRACKS = 10;    // kolik tratí může každý zvolit na sérii
+const WIN_TRACKS = 5;     // kolik tratí se do série dostane (5 závodů)
+// Volba „nechám to na Vikim“ – u formátu, limitu PP i tratí (Vikimu samotnému se nezobrazuje).
+const VIKI = 'Nechám to na Vikim';
+const FORMAT_LABEL = { viki:VIKI, tuning:'S tuningem', bop:'BoP', shuffle:'Shuffle (náhodná auta)', stock:'Bez úprav (sériová auta)', autor:'Pravidla určí autor závodu' };
 // Tratě z tracks.json, kromě šotolin, sněhu a speciálů, které se do těchto sérií nehodí:
 const TRACK_EXCLUDE = ['Circuit de Barcelona-Catalunya - rozvržení Rallycross','Lake Louise (Snow)','Sardegna - Windmills (Dirt)','Colorado Springs','Fishermans Ranch','Special Stage Route X','Northern Isle Speedway'];
 
@@ -227,7 +238,7 @@ function renderCandidates(){
       <input type="checkbox" value="${s.id}" ${state.series.includes(s.id)?'checked':''}>
       <b>${esc(s.name)}</b><span>${esc(s.desc)}</span>
     </label>`).join('');
-  $('#fixedPills').innerHTML = SERIES.filter(s=>s.fixed).map(s=>`<span class="pill">${esc(s.name)}</span>`).join(' ');
+  $('#fixedPills').innerHTML = SERIES.filter(s=>s.fixed).map(s=>`<span class="pill" style="font-size:13px;padding:6px 12px"><b style="color:#fff">${esc(s.name)}</b> · ${esc(s.desc)}</span>`).join('');
   $('#candidates').querySelectorAll('input').forEach(i => i.addEventListener('change', () => {
     state.series = [...$('#candidates').querySelectorAll('input:checked')].map(x=>x.value);
     updatePickUI(); renderSeriesBlocks();
@@ -246,8 +257,11 @@ function updatePickUI(){
 }
 function visibleSeries(){ return SERIES.filter(s => s.fixed || state.series.includes(s.id)); }
 
+const isViki = () => !!(user && user.id === 'viki');
+const fmtOptions = s => s.formats.length > 1 && !isViki() ? s.formats.concat('viki') : s.formats;
+const ppOptions  = s => isViki() ? s.pp : s.pp.concat(VIKI);
 function renderSeriesBlocks(){
-  $('#seriesBlocks').innerHTML = visibleSeries().map(s => {
+  const block = s => {
     if (s.formats.length === 1 && !state.formats[s.id]) state.formats[s.id] = s.formats[0];
     const fmt = state.formats[s.id];
     const showPP = s.pp && fmt === 'tuning';
@@ -255,18 +269,20 @@ function renderSeriesBlocks(){
     return `
     <div class="card series ${s.fixed?'fixedS':''}" data-s="${s.id}">
       <div class="head"><h3>${esc(s.name)}</h3><span class="muted small">${esc(s.desc)}</span></div>
-      ${s.formats.length>1 ? `<div class="sub">Formát</div>
-      <div class="seg">${s.formats.map(f=>`<label><input type="radio" name="fmt-${s.id}" value="${f}" ${fmt===f?'checked':''}><span>${FORMAT_LABEL[f]}</span></label>`).join('')}</div>`
+      ${fmtOptions(s).length>1 ? `<div class="sub">Formát</div>
+      <div class="seg">${fmtOptions(s).map(f=>`<label class="${f==='viki'?'vk':''}"><input type="radio" name="fmt-${s.id}" value="${f}" ${fmt===f?'checked':''}><span>${FORMAT_LABEL[f]}</span></label>`).join('')}</div>`
       : `<div class="sub">Formát</div><div class="seg"><label><input type="radio" checked disabled><span>${FORMAT_LABEL[s.formats[0]]}</span></label></div>`}
       ${showPP ? `<div class="sub">Limit PP</div>
-      <div class="seg">${s.pp.map(p=>`<label><input type="radio" name="pp-${s.id}" value="${p}" ${String(state.pp[s.id])===String(p)?'checked':''}><span>${typeof p==='number'?p+' PP':esc(p)}</span></label>`).join('')}</div>` : ''}
+      <div class="seg">${ppOptions(s).map(p=>`<label class="${p===VIKI?'vk':''}"><input type="radio" name="pp-${s.id}" value="${p}" ${String(state.pp[s.id])===String(p)?'checked':''}><span>${typeof p==='number'?p+' PP':esc(p)}</span></label>`).join('')}</div>` : ''}
       ${s.tracks ? `<div class="sub">Tratě <span class="counter" data-tc="${s.id}">${sel.length} / ${MAX_TRACKS}</span></div>
-      <div class="chips">${TRACKS.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`
+      <div class="chips">${isViki()?'':`<button type="button" class="chip viki" data-t="${esc(VIKI)}">${esc(VIKI)}</button>`}${TRACKS.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`
       : `<p class="muted small" style="margin:0">Tratě vybírá autor každého závodu.</p>`}
     </div>`;
-  }).join('');
+  };
+  $('#fixedBlocks').innerHTML = SERIES.filter(x=>x.fixed).map(block).join('');
+  $('#newBlocks').innerHTML = SERIES.filter(x=>!x.fixed && state.series.includes(x.id)).map(block).join('');
 
-  $('#seriesBlocks').querySelectorAll('.series').forEach(card => {
+  document.querySelectorAll('#fixedBlocks .series, #newBlocks .series').forEach(card => {
     const id = card.dataset.s;
     card.querySelectorAll(`input[name="fmt-${id}"]`).forEach(r => r.addEventListener('change', () => {
       state.formats[id] = r.value; if (r.value !== 'tuning') delete state.pp[id]; renderSeriesBlocks();
@@ -277,6 +293,8 @@ function renderSeriesBlocks(){
     card.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
       const t = b.dataset.t, arr = state.tracks[id] = state.tracks[id] || [];
       const i = arr.indexOf(t);
+      if (t === VIKI){ state.tracks[id] = i >= 0 ? [] : [VIKI]; refreshChips(card, id); return; }
+      if (arr.includes(VIKI)) return;
       if (i >= 0) arr.splice(i,1); else if (arr.length < MAX_TRACKS) arr.push(t);
       refreshChips(card, id);
     }));
@@ -284,18 +302,19 @@ function renderSeriesBlocks(){
   });
 }
 function refreshChips(card, id){
-  const arr = state.tracks[id] || [], full = arr.length >= MAX_TRACKS;
+  const arr = state.tracks[id] || [], viki = arr.includes(VIKI), full = arr.length >= MAX_TRACKS;
   card.querySelectorAll('.chip').forEach(b => {
-    const on = arr.includes(b.dataset.t);
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = full && !on;
+    const on = arr.includes(b.dataset.t), isV = b.dataset.t === VIKI;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    b.disabled = isV ? false : (viki || (full && !on));
   });
-  const c = card.querySelector(`[data-tc="${id}"]`); if (c) c.textContent = `${arr.length} / ${MAX_TRACKS}`;
+  const c = card.querySelector(`[data-tc="${id}"]`); if (c) c.textContent = viki ? 'na Vikim' : `${arr.length} / ${MAX_TRACKS}`;
 }
 
 /* ---------- uložení ---------- */
 function validate(){
   if (!user) return 'Nahoře klikni na svoje jméno.';
-  if (state.series.length !== PICK) return `Vyber přesně ${PICK} série v kroku 2.`;
+  if (state.series.length !== PICK) return `Vyber přesně ${PICK} série v kroku 3.`;
   for (const s of visibleSeries()){
     if (!state.formats[s.id]) return `Vyber formát u série ${s.name}.`;
     if (s.pp && state.formats[s.id]==='tuning' && state.pp[s.id]==null) return `Vyber limit PP u série ${s.name}.`;
@@ -354,12 +373,13 @@ async function renderResults(){
     const vs = votes.filter(v => s.fixed || (v.series||[]).includes(id));
     const fT = tally(vs.map(v=>v.formats&&v.formats[id]).filter(Boolean));
     const ppT = tally(vs.filter(v=>v.formats&&v.formats[id]==='tuning').map(v=>v.pp&&v.pp[id]).filter(x=>x!=null));
-    const tT = tally(vs.flatMap(v=>(v.tracks&&v.tracks[id])||[]));
+    const tT = tally(vs.flatMap(v=>(v.tracks&&v.tracks[id])||[]).filter(t=>t!==VIKI));
+    const tViki = vs.filter(v=>((v.tracks&&v.tracks[id])||[]).includes(VIKI)).map(v=>v.name);
     html += `<div class="card series ${s.fixed?'fixedS':''}">
       <div class="head"><h3>${esc(s.name)}</h3><span class="muted small">${vs.length} hlasů</span></div>
       ${s.formats.length>1?`<div class="sub">Formát</div>${bars(fT,vs.length,1,f=>FORMAT_LABEL[f]||f)}`:''}
       ${ppT.length?`<div class="sub" style="margin-top:12px">Limit PP (z těch, kdo chtějí tuning)</div>${bars(ppT,vs.length,1,p=>typeof p==='number'?p+' PP':p)}`:''}
-      ${s.tracks?`<div class="sub" style="margin-top:12px">Tratě – top ${MAX_TRACKS} vyhrává</div>${bars(tT,vs.length,MAX_TRACKS)}`:''}
+      ${s.tracks?`<div class="sub" style="margin-top:12px">Tratě – top ${WIN_TRACKS} vyhrává</div>${bars(tT,vs.length,WIN_TRACKS)}${tViki.length?`<p class="muted small" style="margin:8px 0 0">Tratě nechávají na Vikim: ${esc(tViki.join(', '))}</p>`:''}`:''}
     </div>`;
   }
   const notes = votes.filter(v=>v.note);
