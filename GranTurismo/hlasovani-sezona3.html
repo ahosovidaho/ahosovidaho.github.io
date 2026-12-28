@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <style>
 :root{
@@ -43,6 +42,11 @@ h3{font-family:Rajdhani,Inter,sans-serif;font-size:20px;margin:0}
 .login{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .btn{appearance:none;border:1px solid transparent;background:linear-gradient(135deg,var(--blue),#0a4fc0);color:#fff;font:600 15px Inter,sans-serif;padding:11px 18px;border-radius:10px;cursor:pointer}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.drivers{display:flex;flex-wrap:wrap;gap:10px}
+.drv{appearance:none;border:1px solid var(--stroke);background:var(--card2);color:#fff;font:700 17px Rajdhani,Inter,sans-serif;letter-spacing:.3px;padding:12px 20px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:110px}
+.drv i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.drv.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.drv:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
 .btn.ghost{background:transparent;border-color:var(--stroke);color:var(--ink)}
 .btn.big{width:100%;padding:15px;font-size:16px}
 input[type=text],textarea{width:100%;background:var(--card2);border:1px solid var(--stroke);border-radius:10px;color:#fff;font:15px Inter,sans-serif;padding:11px 12px}
@@ -101,7 +105,7 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   <a class="back" href="sezona2026.html">← Šampionát GT7</a>
   <div class="kicker">Gran Turismo 7 • 3. ročník</div>
   <h1>Hlasování o podobě sezóny</h1>
-  <p class="lead">25 závodů = 5 sérií po 5 závodech. Tři série jsou dané, o dvou zbývajících rozhodneme hlasováním. U každé série vyber formát, případně limit PP, a až 5 tratí, které bys chtěl jet. Vyhrává nejvíc hlasů. Hlas můžeš kdykoli upravit – stačí se vrátit a uložit znovu.</p>
+  <p class="lead">25 závodů = 5 sérií po 5 závodech. Tři série jsou dané, o dvou zbývajících rozhodneme hlasováním. U každé série vyber formát, případně limit PP, a až 5 tratí, které bys chtěl jet. Vyhrává nejvíc hlasů. Hlas můžeš kdykoli upravit – stačí se vrátit, kliknout na své jméno a uložit znovu.</p>
 
   <div id="demoNote" class="demo hide">Ukázkový režim – nic se neukládá do databáze, v Výsledcích jsou smyšlené hlasy.</div>
 
@@ -114,17 +118,8 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   <div id="view-vote">
     <div class="card">
       <div class="step"><span class="n">1</span><h2>Kdo hlasuje</h2></div>
-      <div class="login">
-        <div id="who" class="muted">Pro hlasování se přihlas Google účtem – každý má jeden hlas.</div>
-        <div>
-          <button id="loginBtn" class="btn">Přihlásit přes Google</button>
-          <button id="logoutBtn" class="btn ghost hide">Odhlásit</button>
-        </div>
-      </div>
-      <div id="nameBox" class="hide" style="margin-top:14px">
-        <label class="field" for="nick">Jméno nebo přezdívka (uvidí ho ostatní)</label>
-        <input id="nick" type="text" maxlength="30" placeholder="např. Maty">
-      </div>
+      <div id="drivers" class="drivers" role="radiogroup" aria-label="Kdo hlasuje"></div>
+      <p id="who" class="muted small" style="margin:12px 0 0">Klikni na svoje jméno. Uložený hlas se ti načte a můžeš ho upravit.</p>
     </div>
 
     <fieldset id="form" disabled style="border:0;padding:0;margin:0;min-width:0">
@@ -153,8 +148,7 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
 
   <!-- ============ VÝSLEDKY ============ -->
   <div id="view-results" class="hide">
-    <div id="resultsGate" class="card muted">Výsledky uvidíš po přihlášení.</div>
-    <div id="results"></div>
+        <div id="results"></div>
   </div>
 </div>
 
@@ -174,6 +168,14 @@ const SERIES = [
   { id:'indiv',  name:'Individuální závody',desc:'Každý z nás připraví jeden závod (auto, trať, pravidla)', formats:['autor','bop'], pp:null,         tracks:false },
   { id:'super',  name:'Supersporty',       desc:'LaFerrari a spol. – silniční hyperauta', formats:['tuning','stock'],           pp:[700,750,800,850,'bez limitu'], tracks:true },
   { id:'gr1',    name:'Gr.1',              desc:'Prototypy Le Mans',                 formats:['bop','tuning'],                           pp:[850,900,950,1000,'bez limitu'], tracks:true },
+];
+// Hlasující – stejná jména a barvy jako na stránce šampionátu. id = název dokumentu ve Firestore.
+const DRIVERS = [
+  { id:'viki',  name:'Viki',  color:'#ff058a' },
+  { id:'mara',  name:'Mára',  color:'#ffff66' },
+  { id:'maty',  name:'Maty',  color:'#d0e0e3' },
+  { id:'hardy', name:'Hardy', color:'#00ffea' },
+  { id:'ondra', name:'Ondra', color:'#7d85c0' },
 ];
 const PICK = 2;           // kolik nepevných sérií se vybírá
 const MAX_TRACKS = 5;     // kolik tratí může každý zvolit na sérii
@@ -197,30 +199,23 @@ const store = (() => {
       apiKey:"AIzaSyCkR-AyJK2vFnz0V2HTuz2b3zCaLMxbXtI", authDomain:"test-gt7.firebaseapp.com", projectId:"test-gt7",
       storageBucket:"test-gt7.firebasestorage.app", messagingSenderId:"928154989107", appId:"1:928154989107:web:20a34d0009fa75bd1ee946"
     });
-    const auth = firebase.auth(), db = firebase.firestore();
+    const db = firebase.firestore();
     return {
-      onUser: cb => auth.onAuthStateChanged(cb),
-      login: () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),
-      logout: () => auth.signOut(),
-      load: uid => db.collection(COLLECTION).doc(uid).get().then(d => d.exists ? d.data() : null),
-      save: (uid, data) => db.collection(COLLECTION).doc(uid).set({ ...data, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }),
+      load: id => db.collection(COLLECTION).doc(id).get().then(d => d.exists ? d.data() : null),
+      save: (id, data) => db.collection(COLLECTION).doc(id).set({ ...data, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }),
       all: () => db.collection(COLLECTION).get().then(s => { const a=[]; s.forEach(d=>a.push(d.data())); return a; })
     };
   }
   // ukázkový režim
   $('#demoNote').classList.remove('hide');
-  let cb = null, me = null;
   const mem = {
-    a:{name:'Ondra', series:['gr4','indiv'], formats:{imsa:'tuning',sf:'stock',bazar:'tuning',gr4:'bop',indiv:'autor'}, pp:{imsa:750,bazar:500}, tracks:{imsa:['Spa-Francorchamps','Suzuka Circuit','Fuji Speedway','Autumn Ring','Nürburgring'],sf:['Suzuka Circuit','Fuji Speedway','Autodromo Nazionale Monza','Red Bull Ring','Spa-Francorchamps'],bazar:['Tsukuba Circuit','Autumn Ring','Brands Hatch'],gr4:['Brands Hatch','Kyoto Driving Park','Spa-Francorchamps','Autumn Ring','Suzuka Circuit']}},
-    b:{name:'Maty',  series:['gr4','gr1'],   formats:{imsa:'tuning',sf:'stock',bazar:'shuffle',gr4:'bop',gr1:'bop'}, pp:{imsa:800}, tracks:{imsa:['Spa-Francorchamps','Daytona International Speedway','Michelin Raceway Road Atlanta'],gr4:['Suzuka Circuit','Autumn Ring','Fuji Speedway'],gr1:['Circuit de la Sarthe (Le Mans)','Spa-Francorchamps','Fuji Speedway']}},
-    c:{name:'Hardy', series:['indiv','shuffle'], formats:{imsa:'tuning',sf:'tuning',bazar:'tuning',indiv:'bop',shuffle:'shuffle'}, pp:{imsa:750,bazar:550}, tracks:{imsa:['Suzuka Circuit','Autumn Ring'],shuffle:['Tsukuba Circuit','Autumn Ring','Deep Forest Raceway']}},
+    ondra:{name:'Ondra', series:['gr4','indiv'], formats:{imsa:'tuning',sf:'stock',bazar:'tuning',gr4:'bop',indiv:'autor'}, pp:{imsa:750,bazar:500}, tracks:{imsa:['Spa-Francorchamps','Suzuka Circuit','Fuji Speedway','Autumn Ring','Nürburgring'],sf:['Suzuka Circuit','Fuji Speedway','Autodromo Nazionale Monza','Red Bull Ring','Spa-Francorchamps'],bazar:['Tsukuba Circuit','Autumn Ring','Brands Hatch'],gr4:['Brands Hatch','Kyoto Driving Park','Spa-Francorchamps','Autumn Ring','Suzuka Circuit']}},
+    maty:{name:'Maty',  series:['gr4','gr1'],   formats:{imsa:'tuning',sf:'stock',bazar:'shuffle',gr4:'bop',gr1:'bop'}, pp:{imsa:800}, tracks:{imsa:['Spa-Francorchamps','Daytona International Speedway','Michelin Raceway Road Atlanta'],gr4:['Suzuka Circuit','Autumn Ring','Fuji Speedway'],gr1:['Circuit de la Sarthe (Le Mans)','Spa-Francorchamps','Fuji Speedway']}},
+    hardy:{name:'Hardy', series:['indiv','shuffle'], formats:{imsa:'tuning',sf:'tuning',bazar:'tuning',indiv:'bop',shuffle:'shuffle'}, pp:{imsa:750,bazar:550}, tracks:{imsa:['Suzuka Circuit','Autumn Ring'],shuffle:['Tsukuba Circuit','Autumn Ring','Deep Forest Raceway']}},
   };
   return {
-    onUser: f => { cb = f; f(null); },
-    login: async () => { me = { uid:'demo', displayName:'Ukázka' }; cb(me); },
-    logout: async () => { me = null; cb(null); },
-    load: async uid => mem[uid] || null,
-    save: async (uid, data) => { mem[uid] = JSON.parse(JSON.stringify(data)); },
+    load: async id => mem[id] ? JSON.parse(JSON.stringify(mem[id])) : null,
+    save: async (id, data) => { mem[id] = JSON.parse(JSON.stringify({ ...data, updatedAt: new Date() })); },
     all: async () => Object.values(mem)
   };
 })();
@@ -299,7 +294,7 @@ function refreshChips(card, id){
 
 /* ---------- uložení ---------- */
 function validate(){
-  if (!$('#nick').value.trim()) return 'Vyplň jméno nebo přezdívku.';
+  if (!user) return 'Nahoře klikni na svoje jméno.';
   if (state.series.length !== PICK) return `Vyber přesně ${PICK} série v kroku 2.`;
   for (const s of visibleSeries()){
     if (!state.formats[s.id]) return `Vyber formát u série ${s.name}.`;
@@ -313,14 +308,14 @@ async function save(){
   const keep = new Set(visibleSeries().map(s=>s.id));
   const pick = o => Object.fromEntries(Object.entries(o).filter(([k])=>keep.has(k)));
   const data = {
-    name: $('#nick').value.trim().slice(0,30),
+    name: user.name,
     series: state.series.slice(0,PICK),
     formats: pick(state.formats), pp: pick(state.pp),
     tracks: Object.fromEntries(Object.entries(pick(state.tracks)).map(([k,v])=>[k,v.slice(0,MAX_TRACKS)])),
     note: $('#note').value.trim().slice(0,500)
   };
   $('#saveBtn').disabled = true; st.textContent = 'Ukládám…';
-  try { await store.save(user.uid, data); st.textContent = 'Hlas uložen ✓ Můžeš ho kdykoli změnit.'; st.classList.add('ok'); }
+  try { await store.save(user.id, data); st.textContent = `Hlas za ${user.name} uložen ✓ Můžeš ho kdykoli změnit.`; st.classList.add('ok'); }
   catch(e){ console.error(e); st.textContent = 'Uložení se nepovedlo. Zkus to znovu, případně dej vědět Viktorovi.'; st.classList.add('err'); }
   finally { $('#saveBtn').disabled = false; }
 }
@@ -349,7 +344,8 @@ async function renderResults(){
   const winners = SERIES.filter(s=>s.fixed).map(s=>s.id).concat(seriesT.filter(e=>e[1]>=cut && cut>0).map(e=>e[0]));
   const tie = seriesT.filter(e=>e[1]>=cut && cut>0).length > PICK;
 
-  let html = `<div class="card"><h2>Hlasovalo: ${n}</h2><div class="voters" style="margin-top:8px">${votes.map(v=>`<span class="pill">${esc(v.name||'?')}</span>`).join('') || '<span class="muted small">zatím nikdo</span>'}</div></div>`;
+  const missing = DRIVERS.filter(d=>!votes.some(v=>v.name===d.name)).map(d=>d.name);
+  let html = `<div class="card"><h2>Hlasovalo: ${n} z ${DRIVERS.length}</h2><div class="voters" style="margin-top:8px">${votes.map(v=>`<span class="pill">${esc(v.name||'?')}</span>`).join('') || '<span class="muted small">zatím nikdo</span>'}</div>${missing.length?`<p class="muted small" style="margin:10px 0 0">Ještě nehlasoval: ${esc(missing.join(', '))}</p>`:''}</div>`;
   html += `<div class="card"><h2>Dvě nové série</h2>${tie?'<p class="err small" style="margin:4px 0 8px">Na druhém místě je shoda – rozhodne dohoda nebo další kolo.</p>':''}
     ${bars(seriesT.concat(SERIES.filter(s=>!s.fixed && !seriesT.find(e=>e[0]===s.id)).map(s=>[s.id,0])), n, PICK, name)}</div>`;
 
@@ -377,31 +373,37 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   const v = t.dataset.view;
   $('#view-vote').classList.toggle('hide', v!=='vote');
   $('#view-results').classList.toggle('hide', v!=='results');
-  if (v==='results' && user) renderResults();
+  if (v==='results') renderResults();
 }));
-$('#loginBtn').addEventListener('click', () => store.login().catch(e => { console.error(e); $('#who').textContent = 'Přihlášení se nepovedlo.'; }));
-$('#logoutBtn').addEventListener('click', () => store.logout());
 $('#saveBtn').addEventListener('click', e => { e.preventDefault(); save(); });
 
-store.onUser(async u => {
-  user = u;
-  $('#loginBtn').classList.toggle('hide', !!u);
-  $('#logoutBtn').classList.toggle('hide', !u);
-  $('#nameBox').classList.toggle('hide', !u);
-  $('#form').disabled = !u;
-  $('#resultsGate').classList.toggle('hide', !!u);
-  $('#results').innerHTML = '';
-  if (!u){ $('#who').textContent = 'Pro hlasování se přihlas Google účtem – každý má jeden hlas.'; return; }
-  $('#who').innerHTML = `Přihlášen: <b style="color:#fff">${esc(u.displayName || u.email || '')}</b>`;
+function fmtTime(t){
+  const d = t && (t.toDate ? t.toDate() : new Date(t));
+  if (d && isNaN(d)) return '';
+  return d ? d.toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+}
+function renderDrivers(){
+  $('#drivers').innerHTML = DRIVERS.map(d => `<button type="button" class="drv ${user&&user.id===d.id?'on':''}" style="--c:${d.color}" data-id="${d.id}" role="radio" aria-checked="${!!(user&&user.id===d.id)}"><i></i>${esc(d.name)}</button>`).join('');
+  $('#drivers').querySelectorAll('.drv').forEach(b => b.addEventListener('click', () => selectDriver(b.dataset.id)));
+}
+async function selectDriver(id){
+  user = DRIVERS.find(d=>d.id===id) || null;
+  renderDrivers();
+  $('#status').className='status'; $('#status').textContent='';
+  if (!user){ $('#form').disabled = true; return; }
+  $('#who').textContent = 'Načítám…';
   let saved = null;
-  try { saved = await store.load(u.uid); } catch(e){ console.error(e); }
+  try { saved = await store.load(user.id); } catch(e){ console.error(e); }
+  if (!user || user.id !== id) return;   // mezitím kliknul na někoho jiného
   state = { series:[], formats:{}, pp:{}, tracks:{}, ...(saved ? JSON.parse(JSON.stringify(saved)) : {}) };
-  $('#nick').value = (saved && saved.name) || (u.displayName||'').split(' ')[0] || '';
   $('#note').value = (saved && saved.note) || '';
+  $('#form').disabled = false;
   renderCandidates(); renderSeriesBlocks();
-  if (saved){ $('#status').className='status ok'; $('#status').textContent='Tvůj uložený hlas je načtený – můžeš ho upravit.'; }
-  if (!$('#view-results').classList.contains('hide')) renderResults();
-});
+  $('#who').innerHTML = saved
+    ? `Hlasuješ jako <b style="color:#fff">${esc(user.name)}</b>. Tvůj hlas${fmtTime(saved.updatedAt)?' z '+esc(fmtTime(saved.updatedAt)):''} je načtený – můžeš ho upravit.`
+    : `Hlasuješ jako <b style="color:#fff">${esc(user.name)}</b>. Zatím jsi nehlasoval.`;
+}
+renderDrivers();
 
 fetch('tracks.json',{cache:'no-cache'}).then(r=>r.json()).then(t => {
   TRACKS = t.filter(x=>!TRACK_EXCLUDE.includes(x)).sort((a,b)=>a.localeCompare(b,'cs'));
