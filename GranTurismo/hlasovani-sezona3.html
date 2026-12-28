@@ -105,7 +105,7 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   <a class="back" href="sezona2026.html">← Šampionát GT7</a>
   <div class="kicker">Gran Turismo 7 • 3. ročník</div>
   <h1>Hlasování o podobě sezóny</h1>
-  <p class="lead">25 závodů = 5 sérií po 5 závodech. Tři série jsou dané, o dvou zbývajících rozhodneme hlasováním. U každé série vyber formát, případně limit PP, a až 5 tratí, které bys chtěl jet. Vyhrává nejvíc hlasů. Hlas můžeš kdykoli upravit – stačí se vrátit, kliknout na své jméno a uložit znovu.</p>
+  <p class="lead">25 závodů = 5 sérií po 5 závodech. Tři série jsou dané, o dvou zbývajících rozhodneme hlasováním. U každé série vyber formát, případně limit PP, a až 10 tratí, které bys chtěl jet. Vyhrává nejvíc hlasů. Hlas můžeš kdykoli upravit – stačí se vrátit, kliknout na své jméno a uložit znovu.</p>
 
   <div id="demoNote" class="demo hide">Ukázkový režim – nic se neukládá do databáze, v Výsledcích jsou smyšlené hlasy.</div>
 
@@ -125,13 +125,16 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
     <fieldset id="form" disabled style="border:0;padding:0;margin:0;min-width:0">
       <div class="card">
         <div class="step"><span class="n">2</span><h2>Které dvě série přidáme?</h2></div>
-        <p class="muted small" style="margin:0 0 12px">Vyber přesně dvě. <span id="pickCount" class="counter">0 / 2</span></p>
+        <p class="muted small" style="margin:0 0 12px">Tři série jsou pevně dané (viz níže), vyber přesně dvě další. <span id="pickCount" class="counter">0 / 2</span></p>
         <div id="candidates" class="grid"></div>
-        <div class="fixed"><span class="muted small">Pevně dané:</span><span id="fixedPills"></span></div>
       </div>
 
       <div class="step" style="margin:26px 0 12px"><span class="n">3</span><h2>Formát a tratě</h2></div>
-      <p class="muted small" style="margin:-6px 0 14px">Zobrazují se tři pevné série a ty dvě, které jsi vybral výš.</p>
+      <div class="card" style="border-left:4px solid var(--red)">
+        <p style="margin:0 0 10px;font-size:15px;line-height:1.55">Sezóna má zase <b>5 sérií × 5 závodů = 25 závodů</b>. Tyto tři série jsou pevně dané:</p>
+        <div id="fixedPills" class="fixed" style="margin:0"></div>
+        <p class="muted small" style="margin:12px 0 0">Níže u nich a u dvou sérií, které jsi vybral v kroku 2, zvol formát a až 10 tratí. Do sezóny se dostane 5 tratí s nejvíc hlasy.</p>
+      </div>
       <div id="seriesBlocks"></div>
 
       <div class="card">
@@ -178,7 +181,8 @@ const DRIVERS = [
   { id:'ondra', name:'Ondra', color:'#7d85c0' },
 ];
 const PICK = 2;           // kolik nepevných sérií se vybírá
-const MAX_TRACKS = 5;     // kolik tratí může každý zvolit na sérii
+const MAX_TRACKS = 10;    // kolik tratí může každý zvolit na sérii
+const WIN_TRACKS = 5;     // kolik tratí se do série dostane (5 závodů)
 const FORMAT_LABEL = { tuning:'S tuningem', bop:'BoP', shuffle:'Shuffle (náhodná auta)', stock:'Bez úprav (sériová auta)', autor:'Pravidla určí autor závodu' };
 // Tratě z tracks.json, kromě šotolin, sněhu a speciálů, které se do těchto sérií nehodí:
 const TRACK_EXCLUDE = ['Circuit de Barcelona-Catalunya - rozvržení Rallycross','Lake Louise (Snow)','Sardegna - Windmills (Dirt)','Colorado Springs','Fishermans Ranch','Special Stage Route X','Northern Isle Speedway'];
@@ -227,7 +231,7 @@ function renderCandidates(){
       <input type="checkbox" value="${s.id}" ${state.series.includes(s.id)?'checked':''}>
       <b>${esc(s.name)}</b><span>${esc(s.desc)}</span>
     </label>`).join('');
-  $('#fixedPills').innerHTML = SERIES.filter(s=>s.fixed).map(s=>`<span class="pill">${esc(s.name)}</span>`).join(' ');
+  $('#fixedPills').innerHTML = SERIES.filter(s=>s.fixed).map(s=>`<span class="pill" style="font-size:13px;padding:6px 12px"><b style="color:#fff">${esc(s.name)}</b> · ${esc(s.desc)}</span>`).join('');
   $('#candidates').querySelectorAll('input').forEach(i => i.addEventListener('change', () => {
     state.series = [...$('#candidates').querySelectorAll('input:checked')].map(x=>x.value);
     updatePickUI(); renderSeriesBlocks();
@@ -359,7 +363,7 @@ async function renderResults(){
       <div class="head"><h3>${esc(s.name)}</h3><span class="muted small">${vs.length} hlasů</span></div>
       ${s.formats.length>1?`<div class="sub">Formát</div>${bars(fT,vs.length,1,f=>FORMAT_LABEL[f]||f)}`:''}
       ${ppT.length?`<div class="sub" style="margin-top:12px">Limit PP (z těch, kdo chtějí tuning)</div>${bars(ppT,vs.length,1,p=>typeof p==='number'?p+' PP':p)}`:''}
-      ${s.tracks?`<div class="sub" style="margin-top:12px">Tratě – top ${MAX_TRACKS} vyhrává</div>${bars(tT,vs.length,MAX_TRACKS)}`:''}
+      ${s.tracks?`<div class="sub" style="margin-top:12px">Tratě – top ${WIN_TRACKS} vyhrává</div>${bars(tT,vs.length,WIN_TRACKS)}`:''}
     </div>`;
   }
   const notes = votes.filter(v=>v.note);
