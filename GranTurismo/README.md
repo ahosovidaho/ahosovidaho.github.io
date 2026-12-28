@@ -15,6 +15,7 @@ Web pro soukromý šampionát GT7. Stránky jsou statické a jsou publikované z
 | `layouts.json` | Varianty tratí GT7 ke každé trati z `tracks.json` (výběr „Varianta trati“, pole `varianta` u závodu). Zdroj: databáze gt7info. |
 | `novinky.html` | Stránka Novinky (i jako záložka v `sezona2026.html`). Vypisuje položky z `novinky.json`, nejnovější nahoře. |
 | `novinky.json` | Seznam novinek. |
+| `hlasovani-sezona3.html` | Hlasování o podobě 3. ročníku (série, formát, limit PP, tratě). Hlasy ve Firestore v kolekci `hlasovani_sezona3`, přihlášení přes Google. Ukázka bez databáze: `?demo=1`. |
 | `zmeny171.html` | Poznámky k aktualizaci GT7 1.71. |
 | `zmeny173.html` | Shrnutí aktualizace GT7 1.73. |
 | `darky-svatky-2026.html` | Dárky za přihlášení přes svátky 2026/27. |
