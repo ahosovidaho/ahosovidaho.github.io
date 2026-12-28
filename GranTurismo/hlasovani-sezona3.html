@@ -79,6 +79,10 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{appearance:none;border:1px solid var(--stroke);background:var(--card2);color:var(--ink);font:500 13px Inter,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer}
 .chip.on{background:rgba(198,40,40,0.25);border-color:var(--red);color:#fff}
+.chip.viki{border-style:dashed;color:var(--amber)}
+.chip.viki.on{background:rgba(251,191,36,0.18);border:1px solid var(--amber);color:#fff}
+.seg .vk span{border-style:dashed;color:var(--amber)}
+.seg .vk input:checked + span{background:rgba(251,191,36,0.25);border:1px solid var(--amber);color:#fff}
 .chip:disabled{opacity:.35;cursor:not-allowed}
 
 .sticky{position:sticky;bottom:12px;z-index:5}
@@ -184,7 +188,9 @@ const DRIVERS = [
 const PICK = 2;           // kolik nepevných sérií se vybírá
 const MAX_TRACKS = 10;    // kolik tratí může každý zvolit na sérii
 const WIN_TRACKS = 5;     // kolik tratí se do série dostane (5 závodů)
-const FORMAT_LABEL = { tuning:'S tuningem', bop:'BoP', shuffle:'Shuffle (náhodná auta)', stock:'Bez úprav (sériová auta)', autor:'Pravidla určí autor závodu' };
+// Volba „nechám to na Vikim“ – u formátu, limitu PP i tratí (Vikimu samotnému se nezobrazuje).
+const VIKI = 'Nechám to na Vikim';
+const FORMAT_LABEL = { viki:VIKI, tuning:'S tuningem', bop:'BoP', shuffle:'Shuffle (náhodná auta)', stock:'Bez úprav (sériová auta)', autor:'Pravidla určí autor závodu' };
 // Tratě z tracks.json, kromě šotolin, sněhu a speciálů, které se do těchto sérií nehodí:
 const TRACK_EXCLUDE = ['Circuit de Barcelona-Catalunya - rozvržení Rallycross','Lake Louise (Snow)','Sardegna - Windmills (Dirt)','Colorado Springs','Fishermans Ranch','Special Stage Route X','Northern Isle Speedway'];
 
@@ -251,6 +257,9 @@ function updatePickUI(){
 }
 function visibleSeries(){ return SERIES.filter(s => s.fixed || state.series.includes(s.id)); }
 
+const isViki = () => !!(user && user.id === 'viki');
+const fmtOptions = s => s.formats.length > 1 && !isViki() ? s.formats.concat('viki') : s.formats;
+const ppOptions  = s => isViki() ? s.pp : s.pp.concat(VIKI);
 function renderSeriesBlocks(){
   const block = s => {
     if (s.formats.length === 1 && !state.formats[s.id]) state.formats[s.id] = s.formats[0];
@@ -260,13 +269,13 @@ function renderSeriesBlocks(){
     return `
     <div class="card series ${s.fixed?'fixedS':''}" data-s="${s.id}">
       <div class="head"><h3>${esc(s.name)}</h3><span class="muted small">${esc(s.desc)}</span></div>
-      ${s.formats.length>1 ? `<div class="sub">Formát</div>
-      <div class="seg">${s.formats.map(f=>`<label><input type="radio" name="fmt-${s.id}" value="${f}" ${fmt===f?'checked':''}><span>${FORMAT_LABEL[f]}</span></label>`).join('')}</div>`
+      ${fmtOptions(s).length>1 ? `<div class="sub">Formát</div>
+      <div class="seg">${fmtOptions(s).map(f=>`<label class="${f==='viki'?'vk':''}"><input type="radio" name="fmt-${s.id}" value="${f}" ${fmt===f?'checked':''}><span>${FORMAT_LABEL[f]}</span></label>`).join('')}</div>`
       : `<div class="sub">Formát</div><div class="seg"><label><input type="radio" checked disabled><span>${FORMAT_LABEL[s.formats[0]]}</span></label></div>`}
       ${showPP ? `<div class="sub">Limit PP</div>
-      <div class="seg">${s.pp.map(p=>`<label><input type="radio" name="pp-${s.id}" value="${p}" ${String(state.pp[s.id])===String(p)?'checked':''}><span>${typeof p==='number'?p+' PP':esc(p)}</span></label>`).join('')}</div>` : ''}
+      <div class="seg">${ppOptions(s).map(p=>`<label class="${p===VIKI?'vk':''}"><input type="radio" name="pp-${s.id}" value="${p}" ${String(state.pp[s.id])===String(p)?'checked':''}><span>${typeof p==='number'?p+' PP':esc(p)}</span></label>`).join('')}</div>` : ''}
       ${s.tracks ? `<div class="sub">Tratě <span class="counter" data-tc="${s.id}">${sel.length} / ${MAX_TRACKS}</span></div>
-      <div class="chips">${TRACKS.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`
+      <div class="chips">${isViki()?'':`<button type="button" class="chip viki" data-t="${esc(VIKI)}">${esc(VIKI)}</button>`}${TRACKS.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}</div>`
       : `<p class="muted small" style="margin:0">Tratě vybírá autor každého závodu.</p>`}
     </div>`;
   };
@@ -284,6 +293,8 @@ function renderSeriesBlocks(){
     card.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
       const t = b.dataset.t, arr = state.tracks[id] = state.tracks[id] || [];
       const i = arr.indexOf(t);
+      if (t === VIKI){ state.tracks[id] = i >= 0 ? [] : [VIKI]; refreshChips(card, id); return; }
+      if (arr.includes(VIKI)) return;
       if (i >= 0) arr.splice(i,1); else if (arr.length < MAX_TRACKS) arr.push(t);
       refreshChips(card, id);
     }));
@@ -291,12 +302,13 @@ function renderSeriesBlocks(){
   });
 }
 function refreshChips(card, id){
-  const arr = state.tracks[id] || [], full = arr.length >= MAX_TRACKS;
+  const arr = state.tracks[id] || [], viki = arr.includes(VIKI), full = arr.length >= MAX_TRACKS;
   card.querySelectorAll('.chip').forEach(b => {
-    const on = arr.includes(b.dataset.t);
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = full && !on;
+    const on = arr.includes(b.dataset.t), isV = b.dataset.t === VIKI;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    b.disabled = isV ? false : (viki || (full && !on));
   });
-  const c = card.querySelector(`[data-tc="${id}"]`); if (c) c.textContent = `${arr.length} / ${MAX_TRACKS}`;
+  const c = card.querySelector(`[data-tc="${id}"]`); if (c) c.textContent = viki ? 'na Vikim' : `${arr.length} / ${MAX_TRACKS}`;
 }
 
 /* ---------- uložení ---------- */
@@ -361,12 +373,13 @@ async function renderResults(){
     const vs = votes.filter(v => s.fixed || (v.series||[]).includes(id));
     const fT = tally(vs.map(v=>v.formats&&v.formats[id]).filter(Boolean));
     const ppT = tally(vs.filter(v=>v.formats&&v.formats[id]==='tuning').map(v=>v.pp&&v.pp[id]).filter(x=>x!=null));
-    const tT = tally(vs.flatMap(v=>(v.tracks&&v.tracks[id])||[]));
+    const tT = tally(vs.flatMap(v=>(v.tracks&&v.tracks[id])||[]).filter(t=>t!==VIKI));
+    const tViki = vs.filter(v=>((v.tracks&&v.tracks[id])||[]).includes(VIKI)).map(v=>v.name);
     html += `<div class="card series ${s.fixed?'fixedS':''}">
       <div class="head"><h3>${esc(s.name)}</h3><span class="muted small">${vs.length} hlasů</span></div>
       ${s.formats.length>1?`<div class="sub">Formát</div>${bars(fT,vs.length,1,f=>FORMAT_LABEL[f]||f)}`:''}
       ${ppT.length?`<div class="sub" style="margin-top:12px">Limit PP (z těch, kdo chtějí tuning)</div>${bars(ppT,vs.length,1,p=>typeof p==='number'?p+' PP':p)}`:''}
-      ${s.tracks?`<div class="sub" style="margin-top:12px">Tratě – top ${WIN_TRACKS} vyhrává</div>${bars(tT,vs.length,WIN_TRACKS)}`:''}
+      ${s.tracks?`<div class="sub" style="margin-top:12px">Tratě – top ${WIN_TRACKS} vyhrává</div>${bars(tT,vs.length,WIN_TRACKS)}${tViki.length?`<p class="muted small" style="margin:8px 0 0">Tratě nechávají na Vikim: ${esc(tViki.join(', '))}</p>`:''}`:''}
     </div>`;
   }
   const notes = votes.filter(v=>v.note);
