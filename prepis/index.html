@@ -217,11 +217,17 @@
       align-items: center;
       margin-bottom: 10px;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .result-header h2 {
       font-size: 18px;
       font-weight: 600;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
     }
 
     .result-notice {
@@ -235,7 +241,7 @@
       font-size: 13.5px;
     }
 
-    .copy-btn {
+    .secondary-btn {
       padding: 8px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -246,7 +252,7 @@
       transition: all 0.2s;
     }
 
-    .copy-btn:hover {
+    .secondary-btn:hover {
       background: var(--bg);
     }
 
@@ -276,15 +282,15 @@
 
       <div class="drop-zone" id="dropZone">
         <strong>Přetáhni sem audiosoubor (.mp3)</strong>
-        <p>nebo klikni pro výběr ze zařízení (max. cca 15 MB)</p>
+        <p>nebo klikni pro výběr ze zařízení (doporučeno do cca 15 MB)</p>
         <div class="file-name" id="fileName"></div>
         <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav" hidden />
       </div>
 
       <div class="modes">
-        <button class="mode-btn active" data-mode="clean">Čistý přepis</button>
-        <button class="mode-btn" data-mode="verbatim">Doslovně</button>
-        <button class="mode-btn" data-mode="summary">Shrnutí + citace</button>
+        <button class="mode-btn active" data-mode="verbatim">Doslovně</button>
+        <button class="mode-btn" data-mode="summary">Shrnutí</button>
+        <button class="mode-btn" data-mode="both">Doslovně + shrnutí</button>
       </div>
 
       <button class="primary-btn" id="submitBtn" disabled>Přepsat audio</button>
@@ -308,7 +314,10 @@
     <div class="card result-card" id="resultCard">
       <div class="result-header">
         <h2>Výsledek</h2>
-        <button class="copy-btn" id="copyBtn">Kopírovat text</button>
+        <div class="result-actions">
+          <button class="secondary-btn" id="downloadBtn">Stáhnout .txt</button>
+          <button class="secondary-btn" id="copyBtn">Kopírovat text</button>
+        </div>
       </div>
       <div class="result-notice" id="resultNotice"></div>
       <div class="result-text" id="resultText"></div>
@@ -334,9 +343,10 @@
     const resultNotice = document.getElementById("resultNotice");
     const resultText = document.getElementById("resultText");
     const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
 
     let selectedFile = null;
-    let selectedMode = "clean";
+    let selectedMode = "verbatim";
     let timerInterval = null;
 
     passwordInput.value = localStorage.getItem("prepis_password") || "";
@@ -401,7 +411,7 @@
           progressStage.textContent = "Poslouchám a přepisuji…";
           progressFill.style.width = "52%";
         } else if (sec < 45) {
-          progressStage.textContent = "Dokončuji text a interpunkci…";
+          progressStage.textContent = "Dokončuji text a rozlišení mluvčích…";
           progressFill.style.width = "78%";
           progressNote.textContent =
             "Pořád se pracuje. U delších nahrávek nebo při špičce může přepis trvat i déle než minutu.";
@@ -492,6 +502,17 @@
       const original = copyBtn.textContent;
       copyBtn.textContent = "Zkopírováno!";
       setTimeout(() => (copyBtn.textContent = original), 2000);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const baseName = (selectedFile?.name || "prepis").replace(/\.[^.]+$/, "");
+      const blob = new Blob([resultText.textContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${baseName}-${selectedMode}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
     });
   </script>
 </body>
