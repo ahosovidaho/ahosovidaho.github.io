@@ -16,6 +16,7 @@ Web pro soukromý šampionát GT7. Stránky jsou statické a jsou publikované z
 | `novinky.html` | Stránka Novinky (i jako záložka v `sezona2026.html`). Vypisuje položky z `novinky.json`, nejnovější nahoře. |
 | `novinky.json` | Seznam novinek. |
 | `hlasovani-sezona3.html` | Hlasování o podobě 3. ročníku (série, formát, limit PP, tratě). Hlasy ve Firestore v kolekci `hlasovani_sezona3` (dokument = jezdec), bez přihlášení – hlasující si vybere své jméno. Ukázka bez databáze: `?demo=1`. |
+| `hlasovani-sezona3-kolo2.html` | 2. kolo hlasování (rozstřel Gr.4 / Shuffle / Supersporty seřazením, body 2-1-0). Kolekce `hlasovani_sezona3_kolo2`. Ukázka: `?demo=1`. |
 | `zmeny171.html` | Poznámky k aktualizaci GT7 1.71. |
 | `zmeny173.html` | Shrnutí aktualizace GT7 1.73. |
 | `darky-svatky-2026.html` | Dárky za přihlášení přes svátky 2026/27. |

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hlasování – 2. kolo – 3. ročník GT7 šampionátu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --bg:#0a0c12; --card:rgba(18,18,22,0.8); --card2:rgba(30,34,44,0.7); --stroke:rgba(255,255,255,0.07);
+  --blue:#0d6efd; --blue2:#7fb0ff; --red:#c62828; --red2:#ff8a8a; --amber:#fbbf24; --green:#22c55e;
+  --ink:#c9ced8; --muted:#8b919c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(13,110,253,0.12),transparent 60%),radial-gradient(900px 500px at 110% 0%,rgba(198,40,40,0.12),transparent 60%),var(--bg)}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 80px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:18px}
+.back:hover{color:#fff}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red2)}
+h1{font-family:Rajdhani,Inter,sans-serif;font-size:clamp(30px,5vw,44px);margin:4px 0 6px;line-height:1.05}
+h2{font-family:Rajdhani,Inter,sans-serif;font-size:24px;margin:0 0 4px}
+.lead{color:var(--ink);margin:0 0 22px;font-size:15px;line-height:1.6}
+.muted{color:var(--muted)} .small{font-size:13px}
+.tabs{display:flex;gap:6px;margin:0 0 20px;background:var(--card);border:1px solid var(--stroke);border-radius:12px;padding:5px;width:max-content;max-width:100%}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;padding:9px 16px;border-radius:8px;cursor:pointer}
+.tab.active{background:linear-gradient(135deg,var(--blue),#0a4fc0);color:#fff}
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.step{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.step .n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--red);font:700 14px Rajdhani,sans-serif}
+.drivers{display:flex;flex-wrap:wrap;gap:10px}
+.drv{appearance:none;border:1px solid var(--stroke);background:var(--card2);color:#fff;font:700 17px Rajdhani,Inter,sans-serif;padding:12px 20px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:110px}
+.drv i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.drv.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.rank{display:grid;gap:10px}
+.opt{appearance:none;width:100%;text-align:left;display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid var(--stroke);border-radius:12px;padding:14px;color:#fff;cursor:pointer;font:inherit}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+.opt .pos{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--stroke);font:700 18px Rajdhani,sans-serif;color:var(--muted)}
+.opt.r1 .pos{background:var(--amber);border:0;color:#111}
+.opt.r2 .pos{background:#cfd6e0;border:0;color:#111}
+.opt.r3 .pos{background:#a86b3c;border:0;color:#fff}
+.opt b{display:block;font-size:16px}
+.opt span.d{font-size:13px;color:var(--muted);line-height:1.45}
+.opt.r1,.opt.r2,.opt.r3{border-color:rgba(255,255,255,0.18)}
+.btn{appearance:none;border:1px solid transparent;background:linear-gradient(135deg,var(--blue),#0a4fc0);color:#fff;font:600 15px Inter,sans-serif;padding:11px 18px;border-radius:10px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border-color:var(--stroke);color:var(--ink)}
+.btn.big{width:100%;padding:15px;font-size:16px}
+.row{display:flex;gap:10px;margin-top:14px}
+.status{margin-top:10px;font-size:14px;text-align:center;min-height:20px}
+.ok{color:var(--green)} .err{color:var(--red2)}
+.bar{display:grid;grid-template-columns:minmax(120px,1.2fr) 3fr 70px;align-items:center;gap:10px;margin:9px 0;font-size:15px}
+.bar .track{display:block;height:10px;border-radius:999px;background:rgba(255,255,255,0.06);overflow:hidden}
+.bar .fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--red))}
+.bar .v{white-space:nowrap;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar.win .lbl{font-weight:700}
+.bar.win .lbl::after{content:" ✓";color:var(--green)}
+.bar.tie .lbl::after{content:" = shoda";color:var(--amber);font-size:12px;font-weight:600}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.06);color:var(--ink)}
+.voters{display:flex;flex-wrap:wrap;gap:6px}
+.demo{background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.4);color:var(--amber);padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:16px}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--stroke);text-align:left}
+th{color:var(--muted);font-weight:600}
+@media (max-width:560px){ .bar{grid-template-columns:1fr auto} .bar .track{grid-column:1/-1;order:3} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="hlasovani-sezona3.html">← 1. kolo hlasování</a>
+  <div class="kicker">Gran Turismo 7 • 3. ročník • 2. kolo</div>
+  <h1>Rozstřel: které dvě série?</h1>
+  <p class="lead">V 1. kole skončily <b>Gr.4, Shuffle race a Supersporty</b> nerozhodně, všechny měly po 3 hlasech. Místa jsou ale jen dvě. Seřaď je proto od té, kterou chceš nejvíc, po tu, kterou chceš nejmíň. 1. místo = 2 body, 2. místo = 1 bod, 3. místo = 0 bodů. Do sezóny jdou dvě série s nejvíc body. Při shodě rozhoduje počet prvních míst.</p>
+
+  <div id="demoNote" class="demo hide">Ukázkový režim – nic se neukládá do databáze, ve Výsledcích jsou smyšlené hlasy.</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-view="vote" role="tab">Hlasovat</button>
+    <button class="tab" data-view="results" role="tab">Výsledky</button>
+  </div>
+
+  <div id="view-vote">
+    <div class="card">
+      <div class="step"><span class="n">1</span><h2>Kdo hlasuje</h2></div>
+      <div id="drivers" class="drivers" role="radiogroup" aria-label="Kdo hlasuje"></div>
+      <p id="who" class="muted small" style="margin:12px 0 0">Klikni na svoje jméno.</p>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="n">2</span><h2>Seřaď série</h2></div>
+      <p class="muted small" style="margin:0 0 12px">Klikej v pořadí: nejdřív na tu, kterou chceš nejvíc. Třetí se doplní sama.</p>
+      <div id="rank" class="rank"></div>
+      <div class="row"><button id="resetBtn" type="button" class="btn ghost">Začít znovu</button></div>
+    </div>
+
+    <button id="saveBtn" class="btn big" disabled>Uložit hlas</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div id="view-results" class="hide"><div id="results"></div></div>
+</div>
+
+<script>
+/* ===== NASTAVENÍ ===== */
+const COLLECTION = 'hlasovani_sezona3_kolo2';
+const OPTIONS = [
+  { id:'gr4',     name:'Gr.4',         desc:'GT auta Gr.4. V 1. kole: formát rozhoduje Viki (BoP).' },
+  { id:'shuffle', name:'Shuffle race', desc:'Hra každému přidělí náhodné auto.' },
+  { id:'super',   name:'Supersporty',  desc:'LaFerrari a spol. – silniční hyperauta.' },
+];
+const DRIVERS = [
+  { id:'viki',  name:'Viki',  color:'#ff058a' },
+  { id:'mara',  name:'Mára',  color:'#ffff66' },
+  { id:'maty',  name:'Maty',  color:'#d0e0e3' },
+  { id:'hardy', name:'Hardy', color:'#00ffea' },
+  { id:'ondra', name:'Ondra', color:'#7d85c0' },
+];
+const POINTS = [2,1,0];
+const WIN = 2;
+/* ===================== */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEMO = new URLSearchParams(location.search).has('demo') || typeof firebase === 'undefined';
+let user = null, order = [];
+
+const store = (() => {
+  if (!DEMO) {
+    firebase.initializeApp({
+      apiKey:"AIzaSyCkR-AyJK2vFnz0V2HTuz2b3zCaLMxbXtI", authDomain:"test-gt7.firebaseapp.com", projectId:"test-gt7",
+      storageBucket:"test-gt7.firebasestorage.app", messagingSenderId:"928154989107", appId:"1:928154989107:web:20a34d0009fa75bd1ee946"
+    });
+    const db = firebase.firestore();
+    return {
+      load: id => db.collection(COLLECTION).doc(id).get().then(d => d.exists ? d.data() : null),
+      save: (id, data) => db.collection(COLLECTION).doc(id).set({ ...data, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }),
+      all: () => db.collection(COLLECTION).get().then(s => { const a=[]; s.forEach(d=>a.push(d.data())); return a; })
+    };
+  }
+  $('#demoNote').classList.remove('hide');
+  const mem = {
+    ondra:{name:'Ondra', order:['shuffle','gr4','super']},
+    maty:{name:'Maty', order:['gr4','super','shuffle']},
+    hardy:{name:'Hardy', order:['gr4','shuffle','super']},
+  };
+  return {
+    load: async id => mem[id] ? JSON.parse(JSON.stringify(mem[id])) : null,
+    save: async (id, data) => { mem[id] = JSON.parse(JSON.stringify({ ...data, updatedAt:new Date() })); },
+    all: async () => Object.values(mem)
+  };
+})();
+
+function renderDrivers(){
+  $('#drivers').innerHTML = DRIVERS.map(d => `<button type="button" class="drv ${user&&user.id===d.id?'on':''}" style="--c:${d.color}" data-id="${d.id}" role="radio" aria-checked="${!!(user&&user.id===d.id)}"><i></i>${esc(d.name)}</button>`).join('');
+  $('#drivers').querySelectorAll('.drv').forEach(b => b.addEventListener('click', () => selectDriver(b.dataset.id)));
+}
+function renderRank(){
+  $('#rank').innerHTML = OPTIONS.map(o => {
+    const i = order.indexOf(o.id);
+    return `<button type="button" class="opt ${i>=0?'r'+(i+1):''}" data-id="${o.id}" ${user?'':'disabled'}>
+      <span class="pos">${i>=0? (i+1)+'.' : ''}</span>
+      <span><b>${esc(o.name)}</b><span class="d">${esc(o.desc)}</span></span></button>`;
+  }).join('');
+  $('#rank').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.id;
+    if (order.includes(id)) return;
+    order.push(id);
+    if (order.length === OPTIONS.length-1) order.push(OPTIONS.find(o=>!order.includes(o.id)).id);
+    renderRank();
+  }));
+  $('#saveBtn').disabled = !(user && order.length === OPTIONS.length);
+}
+async function selectDriver(id){
+  user = DRIVERS.find(d=>d.id===id) || null;
+  renderDrivers();
+  $('#status').className='status'; $('#status').textContent='';
+  $('#who').textContent = 'Načítám…';
+  let saved = null;
+  try { saved = await store.load(user.id); } catch(e){ console.error(e); }
+  if (!user || user.id !== id) return;
+  order = saved && Array.isArray(saved.order) ? saved.order.slice() : [];
+  renderRank();
+  $('#who').innerHTML = saved
+    ? `Hlasuješ jako <b style="color:#fff">${esc(user.name)}</b>. Tvůj hlas je načtený – můžeš ho změnit přes „Začít znovu“.`
+    : `Hlasuješ jako <b style="color:#fff">${esc(user.name)}</b>. Zatím jsi nehlasoval.`;
+}
+$('#resetBtn').addEventListener('click', () => { order = []; renderRank(); $('#status').textContent=''; });
+$('#saveBtn').addEventListener('click', async () => {
+  const st = $('#status'); st.className='status';
+  if (!user || order.length !== OPTIONS.length){ st.textContent='Vyber jméno a seřaď všechny tři série.'; st.classList.add('err'); return; }
+  $('#saveBtn').disabled = true; st.textContent = 'Ukládám…';
+  try { await store.save(user.id, { name:user.name, order:order.slice() }); st.textContent = `Hlas za ${user.name} uložen ✓`; st.classList.add('ok'); }
+  catch(e){ console.error(e); st.textContent = 'Uložení se nepovedlo. Zkus to znovu, případně dej vědět Viktorovi.'; st.classList.add('err'); }
+  finally { $('#saveBtn').disabled = false; }
+});
+
+async function renderResults(){
+  const box = $('#results');
+  box.innerHTML = '<div class="card muted">Načítám…</div>';
+  let votes;
+  try { votes = await store.all(); } catch(e){ console.error(e); box.innerHTML = '<div class="card err">Výsledky se nepodařilo načíst.</div>'; return; }
+  const score = OPTIONS.map(o => {
+    const pts = votes.reduce((s,v)=>{ const i=(v.order||[]).indexOf(o.id); return s + (i>=0 ? POINTS[i] : 0); },0);
+    const firsts = votes.filter(v=>(v.order||[])[0]===o.id).length;
+    return { ...o, pts, firsts };
+  }).sort((a,b)=> b.pts-a.pts || b.firsts-a.firsts);
+  const key = s => s.pts*100 + s.firsts;
+  const cut = score[WIN-1], tieAtCut = score[WIN] && key(score[WIN]) === key(cut);
+  const max = Math.max(1, ...score.map(s=>s.pts));
+  const missing = DRIVERS.filter(d=>!votes.some(v=>v.name===d.name)).map(d=>d.name);
+  const name = id => (OPTIONS.find(o=>o.id===id)||{name:id}).name;
+  box.innerHTML = `
+    <div class="card"><h2>Hlasovalo: ${votes.length} z ${DRIVERS.length}</h2>
+      <div class="voters" style="margin-top:8px">${votes.map(v=>`<span class="pill">${esc(v.name)}</span>`).join('') || '<span class="muted small">zatím nikdo</span>'}</div>
+      ${missing.length?`<p class="muted small" style="margin:10px 0 0">Ještě nehlasoval: ${esc(missing.join(', '))}</p>`:''}</div>
+    <div class="card"><h2>Pořadí</h2>
+      ${score.map((s,i)=>{ const cls = votes.length===0 ? '' : (key(s)>key(cut) ? 'win' : key(s)===key(cut) ? (tieAtCut?'tie':'win') : ''); return `
+        <div class="bar ${cls}"><span class="lbl">${esc(s.name)}</span><span class="track"><span class="fill" style="width:${Math.round(s.pts/max*100)}%"></span></span><span class="v">${s.pts} b. · ${s.firsts}× 1.</span></div>`; }).join('')}
+      <p class="muted small" style="margin:10px 0 0">1. místo = 2 body, 2. = 1 bod, 3. = 0. Při shodě bodů rozhoduje počet prvních míst.</p>
+    </div>
+    <div class="card"><h2>Kdo jak hlasoval</h2>
+      <table><tr><th>Jezdec</th><th>1.</th><th>2.</th><th>3.</th></tr>
+      ${votes.map(v=>`<tr><td>${esc(v.name)}</td>${(v.order||[]).map(o=>`<td>${esc(name(o))}</td>`).join('')}</tr>`).join('')}</table>
+    </div>`;
+}
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
+  const v = t.dataset.view;
+  $('#view-vote').classList.toggle('hide', v!=='vote');
+  $('#view-results').classList.toggle('hide', v!=='results');
+  if (v==='results') renderResults();
+}));
+renderDrivers(); renderRank();
+</script>
+</body>
+</html>
