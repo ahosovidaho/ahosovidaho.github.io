@@ -143,6 +143,35 @@
 
     .top-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon.small { width: 12px; height: 12px; opacity: 0.75; }
+
+    /* Odkaz na samostatný nástroj, oddělený od voleb přepisu */
+    .top-btn.external {
+      background: rgba(85, 190, 255, 0.14);
+      border-color: rgba(85, 190, 255, 0.6);
+      color: #bfe5ff;
+    }
+
+    .top-btn.external:hover { background: rgba(85, 190, 255, 0.26); color: #fff; }
+
+    .top-sep {
+      width: 1px;
+      height: 26px;
+      margin: 0 4px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
     /* Titlebar */
     .titlebar {
       display: flex;
@@ -615,10 +644,16 @@
       .modes { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 1160px) {
+    @media (max-width: 1270px) {
       .head { height: auto; flex-wrap: wrap; gap: 10px 16px; padding: 12px 0 0; }
       .top-tools { gap: 8px; flex-wrap: wrap; }
       nav { order: 3; width: 100%; height: 40px; }
+    }
+
+    @media (max-width: 640px) {
+      .top-tools { width: 100%; }
+      .top-btn.external { width: 100%; justify-content: center; }
+      .top-sep { display: none; }
     }
 
     .privacy-note { margin: 12px 0; font-size: 0.8rem; color: var(--muted); }
@@ -637,9 +672,14 @@
         <button id="tabHistory" type="button">Historie</button>
       </nav>
       <div class="top-tools">
-        <a class="top-btn" href="https://metube.tamayo.cz" target="_blank" rel="noopener noreferrer">Stahování videa ze socek</a>
-        <button id="btnDictionary" class="top-btn" type="button">Slovník názvů</button>
-        <button id="btnHelp" class="top-btn" type="button">Nápověda</button>
+        <a class="top-btn external" href="https://metube.tamayo.cz" target="_blank" rel="noopener noreferrer" title="Samostatný nástroj MeTube, otevře se v nové kartě">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="12" rx="2"/><path d="M10.5 6.5v5l4-2.5z"/><path d="M12 17v5M9.5 19.5 12 22l2.5-2.5"/></svg>
+          Stahování videa ze socek
+          <svg class="icon small" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h11v11M19 5 5 19"/></svg>
+        </a>
+        <span class="top-sep" aria-hidden="true"></span>
+        <button id="btnDictionary" class="top-btn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v20H7.5A2.5 2.5 0 0 1 5 19.5zM5 19.5A2.5 2.5 0 0 1 7.5 17H19M9 7h6"/></svg>Slovník názvů</button>
+        <button id="btnHelp" class="top-btn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 4M12 17.3v.1"/></svg>Nápověda</button>
       </div>
     </div>
   </header>
