@@ -6,14 +6,15 @@ Web pro soukromý šampionát GT7. Stránky jsou statické a jsou publikované z
 
 | Soubor / složka | Účel |
 | --- | --- |
-| `sezona2026.html` | Produkční stránka. Odkazy z hlavního webu vedou sem. |
+| `sezona2026.html` | Archiv sezóny 2026 (`FORCE_SEASON = 2026`, odkaz na 2027). |
 | `sezona2026_admin_test.html` | Testovací kopie pro ověření změn administrace a auditu. |
 | `sezona2025.html` | Archiv sezóny 2025. |
 | `archive/` | Starší kopie stránek sezóny 2026. Původní adresy se do archivu přesměrují. |
 | `cars.json` | Seznam vozů pro našeptávač v administraci. |
 | `tracks.json` | Seznam tratí pro našeptávač v administraci. |
 | `layouts.json` | Varianty tratí GT7 ke každé trati z `tracks.json` (výběr „Varianta trati“, pole `varianta` u závodu). Zdroj: databáze gt7info. |
-| `novinky.html` | Stránka Novinky (i jako záložka v `sezona2026.html`). Vypisuje položky z `novinky.json`, nejnovější nahoře. |
+| `sezona2027.html` | **Aktuální sezóna 2027** (kopie stránky 2026): série Gr.4 / Formule SF23 / IMSA / Bazarovky / Shuffle, kalendář v `CALENDAR_2027`, záložka Termíny. Bodování podle roku závodu (`POINTS_BY_SEASON`: do 2026 10-8-6-4-2, od 2027 25-18-15-12-10). |
+| `novinky.html` | Stránka Novinky (i jako záložka v `sezona2027.html`). Vypisuje položky z `novinky.json`, nejnovější nahoře. |
 | `novinky.json` | Seznam novinek. |
 | `hlasovani-sezona3.html` | Hlasování o podobě 3. ročníku (série, formát, limit PP, tratě). Hlasy ve Firestore v kolekci `hlasovani_sezona3` (dokument = jezdec), bez přihlášení – hlasující si vybere své jméno. Ukázka bez databáze: `?demo=1`. |
 | `hlasovani-sezona3-kolo2.html` | 2. kolo hlasování (rozstřel Gr.4 / Shuffle / Supersporty seřazením, body 2-1-0). Kolekce `hlasovani_sezona3_kolo2`. Ukázka: `?demo=1`. |
@@ -43,7 +44,7 @@ Web pro soukromý šampionát GT7. Stránky jsou statické a jsou publikované z
 
 ## Adresy
 
-- Produkce: `https://www.tamayo.cz/GranTurismo/sezona2026.html`
+- Produkce: `https://www.tamayo.cz/GranTurismo/sezona2027.html` (archiv 2026: `sezona2026.html`)
 - Test: `https://www.tamayo.cz/GranTurismo/sezona2026_admin_test.html`
 
 ## Data a zabezpečení
