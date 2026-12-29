@@ -214,6 +214,9 @@ tbody tr:hover{ background: rgba(255,255,255,0.04); }
 
   <!-- HOME -->
   <section id="home" class="active">
+    <a class="card" href="sezona2027.html" style="display:block;text-decoration:none;color:#fff;border-left:4px solid #c62828">
+      <strong>Archiv sezóny 2026</strong> <span class="small muted">· aktuální sezóna 2027 je tady →</span>
+    </a>
     <div class="card">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <strong style="margin-right:auto">Nejbližší závod</strong>
@@ -844,7 +847,11 @@ const db = firebase.firestore();
 /* === State / Constants === */
 const drivers = ["Viki","Mára","Maty","Hardy","Ondra"];
 const driverColors = { "Viki":"#ff058a","Maty":"#d0e0e3","Hardy":"#00ffea","Mára":"#ffff66","Ondra":"#7d85c0" };
-const pointsMap = [10,8,6,4,2];
+// Bodování podle sezóny závodu: do 2026 10-8-6-4-2, od 2027 F1 25-18-15-12-10 (bez bodů za kvalifikaci a nejrychlejší kolo)
+const POINTS_BY_SEASON = [ { from:2027, map:[25,18,15,12,10] }, { from:0, map:[10,8,6,4,2] } ];
+function pointsMapFor(season){ const y = Number(season)||0; return POINTS_BY_SEASON.find(p=>y>=p.from).map; }
+function racePts(r, i){ return pointsMapFor(getSeason(r))[i]||0; }
+function seasonPointsMap(){ return pointsMapFor(currentSeason ?? new Date().getFullYear()); }
 let racesCache = [];
 let pointsChart=null, h2hChart=null, h2hMiniChart=null;
 let countdownTimer = null;
@@ -857,7 +864,7 @@ const carsReady = new Promise(res=>carsReadyResolve=res);
 // --- Sezóny ---
 let currentSeason = null;
 // Když chceš sezónu vynutit ručně, nastav číslo (např. 2025). Jinak nech null = auto.
-const FORCE_SEASON = null;
+const FORCE_SEASON = 2026; // archiv sezóny 2026 – aktuální sezóna je na sezona2027.html
 
 const MINI_CHAMPIONSHIPS = [
   { id:'nascar', label:'NASCAR' },
@@ -1039,7 +1046,7 @@ function computePartialStandings(season, rounds){
       if(!raw || raw==='DNS' || raw==='—') continue;
       const d = normName(raw);
       if(!map.has(d)) map.set(d,{points:0,wins:0,podiums:0});
-      map.get(d).points += (pointsMap[p]||0);
+      map.get(d).points += (racePts(r, p)||0);
       if(p===0) map.get(d).wins++;
       if(p<3) map.get(d).podiums++;
     }
@@ -1138,7 +1145,7 @@ function renderDriverSeasonCompare(name){
       if(idx===-1 || arr[idx]==='DNS' || arr[idx]==='—'){ dns++; return; }
       starts++;
       finishes.push(idx+1);
-      points += (pointsMap[idx]||0);
+      points += (racePts(r, idx)||0);
       if(idx===0) wins++;
       if(idx<3) podiums++;
     });
@@ -1437,7 +1444,7 @@ function renderStandingsAndChart(){
       const raw=arr[i]; if(!raw || raw==='DNS' || raw==='—') continue;
       const d=normName(raw);
       if(!stats[d]) stats[d]={points:0,podiums:0,wins:0,dns:0};
-      stats[d].points += (pointsMap[i]||0);
+      stats[d].points += (racePts(r, i)||0);
       if(i===0) stats[d].wins++;
       if(i<3) stats[d].podiums++;
     }
@@ -1464,7 +1471,7 @@ function renderStandingsAndChart(){
       const arr = applyPenalties(getResultsArray(r), Array.isArray(r.penalties)?r.penalties:[]);
       const idx = arr.findIndex(x=>normName(x)===d);
       if(idx===-1 || arr[idx]==='DNS' || arr[idx]==='—') return cum;
-      cum += (pointsMap[idx]||0);
+      cum += (racePts(r, idx)||0);
       return cum;
     });
     return {label:d,data, borderColor:driverColors[d]||'#ccc', backgroundColor:driverColors[d]||'#ccc', fill:false, tension:0.2};
@@ -1493,7 +1500,7 @@ function simulateTitleOddsBT(trials = 2000, lastN = 5, decay = 0.85) {
       const n = arr[i];
       if(!n || n==='DNS' || n==='—') continue;
       const d = normName(n);
-      basePts[d] += (pointsMap[i]||0);
+      basePts[d] += (racePts(r, i)||0);
       if(i===0) baseWins[d] += 1;
     }
   });
@@ -1565,10 +1572,10 @@ function simulateTitleOddsBT(trials = 2000, lastN = 5, decay = 0.85) {
 
     for(let r=0;r<remaining;r++){
       const order = plSampleOrder();
-      // body dáváme jen top 5 podle pointsMap
+      // body dáváme jen top 5 podle bodování aktivní sezóny
       for(let i=0;i<Math.min(5, order.length); i++){
         const d = order[i];
-        pts[d] += (pointsMap[i]||0);
+        pts[d] += (seasonPointsMap()[i]||0);
       }
       simWins[order[0]] += 1;
     }
@@ -1593,7 +1600,7 @@ function renderTitleMath(){
     .sort((a,b)=> new Date(a.datum||a.date||0) - new Date(b.datum||b.date||0));
   const plannedTotal = allActive.length;
   const remaining = Math.max(0, plannedTotal - completed.length);
-  const maxPerRace = Math.max(...pointsMap); // např. 10
+  const maxPerRace = Math.max(...seasonPointsMap()); // 10, od 2027 25
 
   // 2) Kumulované statistiky po jezdcích
   const stats = {};
@@ -1603,7 +1610,7 @@ function renderTitleMath(){
     drivers.forEach(d=>{
       const i=arr.findIndex(x=>normName(x)===d);
       if(i>-1 && arr[i]!=='DNS' && arr[i]!=='—'){
-        stats[d].pts += (pointsMap[i]||0);
+        stats[d].pts += (racePts(r, i)||0);
         const pos=i+1;
         stats[d].fin.push(pos);
         if(pos===1) stats[d].wins++;
@@ -1632,7 +1639,7 @@ function renderTitleMath(){
     let sum=0;
     last.forEach(p=>{
       const idx=p-1;
-      sum += (pointsMap[idx]||0);
+      sum += (seasonPointsMap()[idx]||0);
     });
     return sum/last.length;
   }
@@ -1743,8 +1750,8 @@ function h2hCompute(A,B){
 
     const pA = aIsDNS ? 'DNS' : (idxA+1);
     const pB = bIsDNS ? 'DNS' : (idxB+1);
-    const ptsRa = aIsDNS?0:(pointsMap[idxA]||0);
-    const ptsRb = bIsDNS?0:(pointsMap[idxB]||0);
+    const ptsRa = aIsDNS?0:(racePts(r, idxA)||0);
+    const ptsRb = bIsDNS?0:(racePts(r, idxB)||0);
 
     ptsA += ptsRa; ptsB += ptsRb;
 
@@ -2488,7 +2495,7 @@ function renderCarStats(){
       const drv = normName(name);
       const car = driverCar[drv];
       if(!car) continue;
-      const pts = pointsMap[i]||0;
+      const pts = racePts(r, i)||0;
       const cur = carPoints.get(car)||{points:0,starts:0};
       cur.points += pts; cur.starts += 1;
       carPoints.set(car, cur);
@@ -2553,7 +2560,7 @@ function renderMiniChampionships(){
         if(!raw || raw==='DNS' || raw==='—') continue;
         const d = normName(raw);
         if(!stats[d]) stats[d]={points:0,wins:0,podiums:0,dns:0};
-        stats[d].points += pointsMap[i]||0;
+        stats[d].points += racePts(r, i)||0;
         if(i===0) stats[d].wins++;
         if(i<3) stats[d].podiums++;
       }
@@ -2611,7 +2618,7 @@ function renderAdvancedStats(){
       agg[d].starts++;
       agg[d].finishes.push(pos);
       agg[d].finishTimeline.push(pos);
-      agg[d].points += (pointsMap[fIdx]||0);
+      agg[d].points += (racePts(r, fIdx)||0);
       agg[d].ptsTimeline.push(agg[d].points);
       if(pos===1) agg[d].wins++;
       if(pos<=3) agg[d].podiums++;
@@ -2763,8 +2770,8 @@ function renderAdvancedStats(){
       const withP=applyPenalties(base, r.penalties||[]);
       const iW = withP.findIndex(x=>normName(x)===d);
       const i0 = base.findIndex(x=>normName(x)===d);
-      if(iW>-1 && withP[iW]!=='DNS' && withP[iW]!=='—') withPen+= (pointsMap[iW]||0);
-      if(i0>-1 && base[i0]!=='DNS' && base[i0]!=='—') noPen+= (pointsMap[i0]||0);
+      if(iW>-1 && withP[iW]!=='DNS' && withP[iW]!=='—') withPen+= (racePts(r, iW)||0);
+      if(i0>-1 && base[i0]!=='DNS' && base[i0]!=='—') noPen+= (racePts(r, i0)||0);
     });
     return {d, withPen, noPen, diff: withPen - noPen};
   }).sort((x,y)=> x.diff - y.diff);
@@ -2826,12 +2833,12 @@ function renderDriverProfile(name){
     }
 
     if(idx>-1 && final[idx]!=='DNS' && final[idx]!=='—'){
-      const pts = (idx<5)? (pointsMap[idx]||0) : 0;
+      const pts = (idx<5)? (racePts(r, idx)||0) : 0;
       if(car){ carByPoints.set(car,(carByPoints.get(car)||0)+pts); }
     }
 
     if(idx>-1 && final[idx]!=='DNS' && final[idx]!=='—'){
-      starts++; points += (pointsMap[idx]||0);
+      starts++; points += (racePts(r, idx)||0);
       if(idx===0) wins++;
       if(idx<3) podiums++;
       last5.push(idx+1);
@@ -2844,7 +2851,7 @@ function renderDriverProfile(name){
     const label = `${r.nazev||r.name||''} / ${trackLabel(r)}`;
     const qPos = (qidx>-1) ? (qidx+1) : '—';
     const fPos = (idx>-1 && final[idx]!=='DNS' && final[idx]!=='—') ? (idx+1) : 'DNS';
-    const pts = (typeof fPos==='number' && fPos>=1 && fPos<=5) ? (pointsMap[fPos-1]||0) : 0;
+    const pts = (typeof fPos==='number' && fPos>=1 && fPos<=5) ? (racePts(r, fPos-1)||0) : 0;
 
     driverRows.push({
       ts: r.datum||r.date||'',
