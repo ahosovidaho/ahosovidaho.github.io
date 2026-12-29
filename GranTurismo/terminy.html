@@ -115,8 +115,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px}
       <h2>Navrhnout termín</h2>
       <div class="row" style="margin-top:10px">
         <div style="flex:2 1 260px"><label class="f" for="newRace">Závod</label><select id="newRace" style="width:100%"></select></div>
-        <div><label class="f" for="newDate">Datum</label><input id="newDate" type="date" style="width:100%"></div>
-        <div><label class="f" for="newTime">Čas</label><input id="newTime" type="time" value="20:00" step="900" style="width:100%"></div>
+        <div><label class="f" for="newDate">Datum <span id="dateHint" style="color:#fff"></span></label><input id="newDate" type="date" style="width:100%"></div>
+        <div><label class="f" for="newHour">Čas (24 h)</label><div style="display:flex;gap:6px;align-items:center"><select id="newHour" aria-label="Hodina" style="flex:1"></select><b>:</b><select id="newMin" aria-label="Minuta" style="flex:1"></select></div></div>
         <div style="flex:0 0 auto"><button id="addBtn" class="btn" type="button">Přidat</button></div>
       </div>
       <div id="addStatus" class="status"></div>
@@ -297,6 +297,17 @@ function copyMsg(raceId, btn){
 }
 
 /* ---------- nový návrh ---------- */
+(function fillTime(){
+  const pad = x => String(x).padStart(2,'0');
+  $('#newHour').innerHTML = Array.from({length:24},(_,h)=>`<option value="${pad(h)}" ${h===20?'selected':''}>${pad(h)}</option>`).join('');
+  $('#newMin').innerHTML = ['00','15','30','45'].map(m=>`<option value="${m}">${m}</option>`).join('');
+})();
+// Datum: u pole ukázat i český zápis (prohlížeč v angličtině ukazuje MM/DD/YYYY)
+$('#newDate').addEventListener('input', () => {
+  const v = $('#newDate').value, el = $('#dateHint');
+  if (!v){ el.textContent=''; return; }
+  const d = new Date(v+'T12:00'); el.textContent = ['ne','po','út','st','čt','pá','so'][d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear();
+});
 function fillRaceSelect(){
   $('#newRace').innerHTML = [1,2,3,4,5].map(k => `<optgroup label="Kolo ${k}">${RACES.filter(r=>r.round===k).map(r=>`<option value="${r.id}">${r.no}. ${esc(r.series)} – ${esc(r.track)}</option>`).join('')}</optgroup>`).join('');
   // předvyber první závod, který ještě nemá domluvený termín
@@ -305,7 +316,7 @@ function fillRaceSelect(){
 }
 $('#addBtn').addEventListener('click', async () => {
   const st = $('#addStatus'); st.className = 'status';
-  const d = $('#newDate').value, t = $('#newTime').value;
+  const d = $('#newDate').value, t = `${$('#newHour').value}:${$('#newMin').value}`;
   if (!d || !t){ st.textContent = 'Vyplň datum i čas.'; st.classList.add('err'); return; }
   const start = `${d}T${t}`;
   if (new Date(start).getTime() < Date.now()){ st.textContent = 'Termín je v minulosti.'; st.classList.add('err'); return; }
