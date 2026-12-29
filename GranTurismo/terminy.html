@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Termíny závodů – GT7 šampionát 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+try{ if(new URLSearchParams(location.search).has("embed") || window.self!==window.top){ document.documentElement.setAttribute("data-embed",""); } }catch(e){ document.documentElement.setAttribute("data-embed",""); }
+</script>
+<style>
+:root{
+  --bg:#0a0c12; --card:rgba(18,18,22,0.8); --card2:rgba(30,34,44,0.7); --stroke:rgba(255,255,255,0.07);
+  --blue:#0d6efd; --blue2:#7fb0ff; --red:#c62828; --red2:#ff8a8a; --amber:#fbbf24; --green:#22c55e;
+  --ink:#c9ced8; --muted:#8b919c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(13,110,253,0.12),transparent 60%),radial-gradient(900px 500px at 110% 0%,rgba(198,40,40,0.12),transparent 60%),var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:18px}
+.back:hover{color:#fff}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red2)}
+h1{font-family:Rajdhani,Inter,sans-serif;font-size:clamp(30px,5vw,44px);margin:4px 0 6px;line-height:1.05}
+h2{font-family:Rajdhani,Inter,sans-serif;font-size:22px;margin:0 0 4px}
+.lead{color:var(--ink);margin:0 0 20px;font-size:15px;line-height:1.6}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.btn{appearance:none;border:1px solid transparent;background:linear-gradient(135deg,var(--blue),#0a4fc0);color:#fff;font:600 15px Inter,sans-serif;padding:11px 18px;border-radius:10px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border-color:var(--stroke);color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13px}
+input,select{background:var(--card2);border:1px solid var(--stroke);border-radius:10px;color:#fff;font:15px Inter,sans-serif;padding:10px 12px;min-height:44px}
+input[type=date],input[type=time]{color-scheme:dark}
+label.f{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.row > div{flex:1 1 160px}
+.status{font-size:14px;min-height:20px;margin-top:8px}
+.ok{color:var(--green)} .err{color:var(--red2)}
+.hide{display:none!important}
+.demo{background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.4);color:var(--amber);padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:16px}
+
+.drivers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.drv{appearance:none;border:1px solid var(--stroke);background:var(--card2);color:#fff;font:700 16px Rajdhani,Inter,sans-serif;padding:10px 16px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.drv i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.drv.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.me{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+.race{border-left:4px solid var(--blue)}
+.race.done{border-left-color:var(--green)}
+.race .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.08);color:var(--ink)}
+.slot{background:var(--card2);border:1px solid var(--stroke);border-radius:12px;padding:12px;margin-top:10px}
+.slot.best{border-color:var(--amber)}
+.slot.agreed{border-color:var(--green);background:rgba(34,197,94,0.08)}
+.slot .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.slot .when{font:700 18px Rajdhani,Inter,sans-serif}
+.slot .by{font-size:12px;color:var(--muted)}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.badge.agreed{background:var(--green);color:#06210f}
+.badge.best{background:rgba(251,191,36,0.2);color:var(--amber)}
+.votes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.v{font-size:13px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,0.05);color:var(--muted)}
+.v.yes{background:rgba(34,197,94,0.18);color:#86efac}
+.v.maybe{background:rgba(251,191,36,0.18);color:#fcd34d}
+.v.no{background:rgba(198,40,40,0.2);color:#fca5a5}
+.mine{display:flex;gap:6px;flex-wrap:wrap}
+.mine button{appearance:none;border:1px solid var(--stroke);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+.mine button.on.yes{background:rgba(34,197,94,0.25);border-color:var(--green);color:#fff}
+.mine button.on.maybe{background:rgba(251,191,36,0.25);border-color:var(--amber);color:#fff}
+.mine button.on.no{background:rgba(198,40,40,0.3);border-color:var(--red);color:#fff}
+.linkbtn{appearance:none;background:none;border:0;color:var(--muted);font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+:root[data-embed] body{background:transparent}
+:root[data-embed] .wrap{padding:8px 0 16px}
+:root[data-embed] .back, :root[data-embed] .kicker, :root[data-embed] h1{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="sezona2026.html">← Šampionát GT7</a>
+  <div class="kicker">Gran Turismo 7 • sezóna 2027</div>
+  <h1>Termíny závodů</h1>
+  <p class="lead">Kdokoli z nás může navrhnout termín závodu, ostatní klikají ✅ můžu / 🤔 možná / ❌ nemůžu. Když můžou všichni, termín se označí jako <b>domluvený</b>.</p>
+
+  <div id="demoNote" class="demo hide">Ukázkový režim – nic se neukládá do databáze, data jsou smyšlená.</div>
+
+  <!-- přihlášení -->
+  <div id="loginCard" class="card">
+    <h2>Přihlášení</h2>
+    <p class="muted small" style="margin:0 0 12px">Vyber svoje jméno a zadej heslo, které ti poslal Viki. Prohlížeč si přihlášení zapamatuje.</p>
+    <div id="loginDrivers" class="drivers" role="radiogroup" aria-label="Kdo jsi"></div>
+    <form id="loginForm" class="row" autocomplete="on">
+      <input type="text" id="loginUser" name="username" autocomplete="username" class="hide" aria-hidden="true" tabindex="-1">
+      <div><label class="f" for="loginPass">Heslo</label><input id="loginPass" type="password" autocomplete="current-password" required style="width:100%"></div>
+      <div style="flex:0 0 auto"><button id="loginBtn" class="btn" type="submit" disabled>Přihlásit</button></div>
+    </form>
+    <div id="loginStatus" class="status"></div>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="card me">
+      <div id="meLabel"></div>
+      <button id="logoutBtn" class="btn ghost sm" type="button">Odhlásit</button>
+    </div>
+
+    <!-- nový návrh -->
+    <div class="card">
+      <h2>Navrhnout termín</h2>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:2 1 260px"><label class="f" for="newRace">Závod</label><select id="newRace" style="width:100%"></select></div>
+        <div><label class="f" for="newDate">Datum <span id="dateHint" style="color:#fff"></span></label><input id="newDate" type="date" style="width:100%"></div>
+        <div><label class="f" for="newHour">Čas (24 h)</label><div style="display:flex;gap:6px;align-items:center"><select id="newHour" aria-label="Hodina" style="flex:1"></select><b>:</b><select id="newMin" aria-label="Minuta" style="flex:1"></select></div></div>
+        <div style="flex:0 0 auto"><button id="addBtn" class="btn" type="button">Přidat</button></div>
+      </div>
+      <div id="addStatus" class="status"></div>
+    </div>
+
+    <div id="races"></div>
+    <details id="pastBox" class="card hide"><summary>Proběhlé a zrušené termíny</summary><div id="past"></div></details>
+  </div>
+</div>
+
+<script>
+/* ===== NASTAVENÍ ===== */
+const COLLECTION = 'terminy_2027';
+const EMAIL_DOMAIN = 'gt7.tamayo.cz';
+const DRIVERS = [
+  { id:'viki',  name:'Viki',  color:'#ff058a' },
+  { id:'mara',  name:'Mára',  color:'#ffff66' },
+  { id:'maty',  name:'Maty',  color:'#d0e0e3' },
+  { id:'hardy', name:'Hardy', color:'#00ffea' },
+  { id:'ondra', name:'Ondra', color:'#7d85c0' },
+];
+// Kalendář 2027 – schválený 29. 12. 2026. Pořadí v kole: Gr.4 → Formule → IMSA → Bazarovky → Shuffle.
+const SERIES = ['Gr.4','Formule SF23','IMSA','Bazarovky','Shuffle race'];
+const TRACKS = [
+  ['Brands Hatch GP','Interlagos','SUGO','Tsukuba','Daytona Road Course'],
+  ['Alsace Village','Monza','Fuji','Goodwood','Kyoto Yamagiwa'],
+  ['Red Bull Ring Short','Nürburgring GP','Red Bull Ring','Trial Mountain','Deep Forest'],
+  ['Autumn Ring West','Gilles Villeneuve','Barcelona GP','Watkins Glen Long','Tokyo Expressway South'],
+  ['Bathurst','Barcelona bez šikany','Spa-Francorchamps','Lago Maggiore Full','Suzuka'],
+];
+const RACES = TRACKS.flatMap((row, k) => row.map((t, s) => ({ id:`r${k+1}-${s+1}`, no:k*5+s+1, round:k+1, series:SERIES[s], track:t })));
+const VOTE = { yes:'✅ můžu', maybe:'🤔 možná', no:'❌ nemůžu' };
+/* ===================== */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEMO = new URLSearchParams(location.search).has('demo') || typeof firebase === 'undefined';
+const driver = id => DRIVERS.find(d=>d.id===id) || { id, name:id, color:'#888' };
+const race = id => RACES.find(r=>r.id===id);
+let me = null, slots = [], pickLogin = null;
+
+/* ---------- datová vrstva ---------- */
+const store = (() => {
+  if (!DEMO) {
+    firebase.initializeApp({
+      apiKey:"AIzaSyCkR-AyJK2vFnz0V2HTuz2b3zCaLMxbXtI", authDomain:"test-gt7.firebaseapp.com", projectId:"test-gt7",
+      storageBucket:"test-gt7.firebasestorage.app", messagingSenderId:"928154989107", appId:"1:928154989107:web:20a34d0009fa75bd1ee946"
+    });
+    const auth = firebase.auth(), db = firebase.firestore(), col = db.collection(COLLECTION);
+    const idOf = u => u && u.email && u.email.endsWith('@'+EMAIL_DOMAIN) ? u.email.split('@')[0] : null;
+    return {
+      onUser: cb => auth.onAuthStateChanged(u => cb(u ? idOf(u) : null, u)),
+      login: (id, pass) => auth.signInWithEmailAndPassword(`${id}@${EMAIL_DOMAIN}`, pass),
+      logout: () => auth.signOut(),
+      watch: cb => col.onSnapshot(s => { const a=[]; s.forEach(d=>a.push({ id:d.id, ...d.data() })); cb(a); }, e => { console.error(e); cb(null, e); }),
+      add: (raceId, start, author) => col.add({ race:raceId, start, author, status:'open', votes:{ [author]:'yes' }, createdAt: firebase.firestore.FieldValue.serverTimestamp() }),
+      vote: (slotId, who, v) => col.doc(slotId).update({ ['votes.'+who]: v }),
+      cancel: slotId => col.doc(slotId).update({ status:'cancelled' }),
+    };
+  }
+  // ukázkový režim
+  $('#demoNote').classList.remove('hide');
+  let userCb = null, dataCb = null, n = 0;
+  const pad = x => String(x).padStart(2,'0');
+  const day = d => { const t = new Date(Date.now()+d*864e5); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+  const mem = [
+    { id:'a', race:'r1-1', start:day(3)+'T20:00', author:'maty', status:'open', votes:{ maty:'yes', viki:'yes', hardy:'yes', ondra:'yes', mara:'yes' } },
+    { id:'b', race:'r1-2', start:day(5)+'T20:30', author:'hardy', status:'open', votes:{ hardy:'yes', ondra:'maybe', mara:'no' } },
+    { id:'c', race:'r1-2', start:day(6)+'T21:00', author:'ondra', status:'open', votes:{ ondra:'yes', hardy:'yes', mara:'yes' } },
+    { id:'d', race:'r1-1', start:day(-2)+'T20:00', author:'viki', status:'open', votes:{ viki:'yes' } },
+  ];
+  const emit = () => dataCb && dataCb(JSON.parse(JSON.stringify(mem)));
+  return {
+    onUser: cb => { userCb = cb; cb(null); },
+    login: async (id, pass) => { if (!pass) throw { code:'auth/wrong-password' }; userCb(id); },
+    logout: async () => userCb(null),
+    watch: cb => { dataCb = cb; emit(); return () => { dataCb = null; }; },
+    add: async (raceId, start, author) => { mem.push({ id:'n'+(++n), race:raceId, start, author, status:'open', votes:{ [author]:'yes' } }); emit(); },
+    vote: async (slotId, who, v) => { mem.find(s=>s.id===slotId).votes[who] = v; emit(); },
+    cancel: async slotId => { mem.find(s=>s.id===slotId).status = 'cancelled'; emit(); },
+  };
+})();
+
+/* ---------- přihlášení ---------- */
+function renderLoginDrivers(){
+  $('#loginDrivers').innerHTML = DRIVERS.map(d => `<button type="button" class="drv ${pickLogin===d.id?'on':''}" style="--c:${d.color}" data-id="${d.id}" role="radio" aria-checked="${pickLogin===d.id}"><i></i>${esc(d.name)}</button>`).join('');
+  $('#loginDrivers').querySelectorAll('.drv').forEach(b => b.addEventListener('click', () => {
+    pickLogin = b.dataset.id; $('#loginUser').value = pickLogin + '@' + EMAIL_DOMAIN;
+    renderLoginDrivers(); $('#loginBtn').disabled = false; $('#loginPass').focus();
+  }));
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const st = $('#loginStatus'); st.className = 'status'; st.textContent = 'Přihlašuji…';
+  $('#loginBtn').disabled = true;
+  try { await store.login(pickLogin, $('#loginPass').value); st.textContent = ''; $('#loginPass').value = ''; }
+  catch(err){
+    console.error(err);
+    const c = err && err.code || '';
+    st.textContent = /wrong-password|invalid-credential|invalid-login|user-not-found/.test(c) ? 'Špatné jméno nebo heslo.' : /too-many-requests/.test(c) ? 'Moc pokusů, zkus to za chvíli.' : 'Přihlášení se nepovedlo.';
+    st.classList.add('err');
+  } finally { $('#loginBtn').disabled = !pickLogin; }
+});
+$('#logoutBtn').addEventListener('click', () => store.logout());
+
+/* ---------- vykreslení ---------- */
+const fmtWhen = s => {
+  const d = new Date(s);
+  if (isNaN(d)) return esc(s);
+  const w = ['ne','po','út','st','čt','pá','so'][d.getDay()];
+  return `${w} ${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+};
+const isPast = s => new Date(s).getTime() < Date.now() - 3*3600e3;
+const yesCount = s => Object.values(s.votes||{}).filter(v=>v==='yes').length;
+const agreed = s => DRIVERS.every(d => (s.votes||{})[d.id] === 'yes');
+const score = s => yesCount(s)*10 + Object.values(s.votes||{}).filter(v=>v==='maybe').length;
+
+function slotHtml(s, isBest, active){
+  const a = agreed(s);
+  const mine = (s.votes||{})[me];
+  return `<div class="slot ${a?'agreed':isBest?'best':''}">
+    <div class="top"><span class="when">${fmtWhen(s.start)}</span>
+      ${s.status==='cancelled' ? '<span class="badge" style="background:rgba(255,255,255,.08)">zrušeno</span>' : a ? '<span class="badge agreed">🟢 domluveno</span>' : isBest ? '<span class="badge best">zatím nejlepší</span>' : ''}</div>
+    <div class="by">navrhl ${esc(driver(s.author).name)} · ${yesCount(s)}/${DRIVERS.length} můžou</div>
+    <div class="votes">${DRIVERS.map(d => { const v=(s.votes||{})[d.id]; return `<span class="v ${v||''}">${esc(d.name)} ${v==='yes'?'✅':v==='maybe'?'🤔':v==='no'?'❌':'…'}</span>`; }).join('')}</div>
+    ${active ? `<div class="mine" data-slot="${s.id}">${Object.entries(VOTE).map(([k,l]) => `<button type="button" class="${k} ${mine===k?'on':''}" data-v="${k}" aria-pressed="${mine===k}">${l}</button>`).join('')}
+      ${s.author===me ? `<button type="button" class="linkbtn" data-cancel="${s.id}" style="margin-left:auto">zrušit návrh</button>` : ''}</div>` : ''}
+  </div>`;
+}
+
+function render(){
+  const active = slots.filter(s => s.status !== 'cancelled' && !isPast(s.start));
+  const past = slots.filter(s => s.status === 'cancelled' || isPast(s.start));
+  const byRace = {};
+  active.forEach(s => (byRace[s.race] = byRace[s.race] || []).push(s));
+  const raceIds = Object.keys(byRace).sort((a,b) => race(a).no - race(b).no);
+  const missing = id => DRIVERS.filter(d => !(byRace[id]||[]).some(s => (s.votes||{})[d.id])).map(d=>d.name);
+  $('#races').innerHTML = raceIds.length ? raceIds.map(id => {
+    const r = race(id), list = byRace[id].sort((a,b)=>a.start.localeCompare(b.start));
+    const best = list.slice().sort((a,b)=>score(b)-score(a))[0];
+    const done = list.some(agreed);
+    const miss = missing(id);
+    return `<div class="card race ${done?'done':''}">
+      <div class="head"><h2>${r.no}. ${esc(r.series)} – ${esc(r.track)}</h2><span class="tag">kolo ${r.round}</span></div>
+      ${miss.length ? `<div class="muted small">Ještě se nevyjádřil: ${esc(miss.join(', '))}</div>` : ''}
+      ${list.map(s => slotHtml(s, s===best && score(s)>0 && !done, true)).join('')}
+      <div style="margin-top:10px"><button type="button" class="linkbtn" data-copy="${id}">📋 zkopírovat zprávu pro skupinu</button></div>
+    </div>`;
+  }).join('') : `<div class="card muted">Zatím žádné navržené termíny. Navrhni první výš ⬆️</div>`;
+
+  $('#pastBox').classList.toggle('hide', !past.length);
+  $('#past').innerHTML = past.sort((a,b)=>b.start.localeCompare(a.start)).map(s => {
+    const r = race(s.race) || { no:'?', series:'', track:s.race };
+    return `<div style="margin-top:10px"><div class="small muted">${r.no}. ${esc(r.series)} – ${esc(r.track)}</div>${slotHtml(s,false,false)}</div>`;
+  }).join('');
+
+  document.querySelectorAll('.mine').forEach(box => box.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', async () => {
+    try { await store.vote(box.dataset.slot, me, b.dataset.v); } catch(e){ console.error(e); alertErr('Hlas se nepodařilo uložit.'); }
+  })));
+  document.querySelectorAll('[data-cancel]').forEach(b => b.addEventListener('click', async () => {
+    try { await store.cancel(b.dataset.cancel); } catch(e){ console.error(e); alertErr('Návrh se nepodařilo zrušit.'); }
+  }));
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyMsg(b.dataset.copy, b)));
+}
+function alertErr(t){ const st=$('#addStatus'); st.className='status err'; st.textContent=t; }
+
+function copyMsg(raceId, btn){
+  const r = race(raceId);
+  const list = slots.filter(s => s.race===raceId && s.status!=='cancelled' && !isPast(s.start)).sort((a,b)=>a.start.localeCompare(b.start));
+  const ag = list.find(agreed);
+  const url = location.href.split('?')[0].split('#')[0];
+  const txt = ag
+    ? `🏁 Domluveno: ${r.series} – ${r.track}\n${fmtWhen(ag.start)}\n${url}`
+    : `🗓️ Termín pro ${r.series} – ${r.track}:\n${list.map(s=>`• ${fmtWhen(s.start)} (${yesCount(s)}/${DRIVERS.length} můžou)`).join('\n')}\nKlikněte, co vám jde: ${url}`;
+  const done = () => { const o = btn.textContent; btn.textContent = '✓ zkopírováno'; setTimeout(()=>btn.textContent=o, 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => prompt('Zkopíruj:', txt));
+  else prompt('Zkopíruj:', txt);
+}
+
+/* ---------- nový návrh ---------- */
+(function fillTime(){
+  const pad = x => String(x).padStart(2,'0');
+  $('#newHour').innerHTML = Array.from({length:24},(_,h)=>`<option value="${pad(h)}" ${h===20?'selected':''}>${pad(h)}</option>`).join('');
+  $('#newMin').innerHTML = ['00','15','30','45'].map(m=>`<option value="${m}">${m}</option>`).join('');
+})();
+// Datum: u pole ukázat i český zápis (prohlížeč v angličtině ukazuje MM/DD/YYYY)
+$('#newDate').addEventListener('input', () => {
+  const v = $('#newDate').value, el = $('#dateHint');
+  if (!v){ el.textContent=''; return; }
+  const d = new Date(v+'T12:00'); el.textContent = ['ne','po','út','st','čt','pá','so'][d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear();
+});
+function fillRaceSelect(){
+  $('#newRace').innerHTML = [1,2,3,4,5].map(k => `<optgroup label="Kolo ${k}">${RACES.filter(r=>r.round===k).map(r=>`<option value="${r.id}">${r.no}. ${esc(r.series)} – ${esc(r.track)}</option>`).join('')}</optgroup>`).join('');
+  // předvyber první závod, který ještě nemá domluvený termín
+  const next = RACES.find(r => !slots.some(s => s.race===r.id && agreed(s)));
+  if (next) $('#newRace').value = next.id;
+}
+$('#addBtn').addEventListener('click', async () => {
+  const st = $('#addStatus'); st.className = 'status';
+  const d = $('#newDate').value, t = `${$('#newHour').value}:${$('#newMin').value}`;
+  if (!d || !t){ st.textContent = 'Vyplň datum i čas.'; st.classList.add('err'); return; }
+  const start = `${d}T${t}`;
+  if (new Date(start).getTime() < Date.now()){ st.textContent = 'Termín je v minulosti.'; st.classList.add('err'); return; }
+  const raceId = $('#newRace').value;
+  if (slots.some(s => s.race===raceId && s.start===start && s.status!=='cancelled')){ st.textContent = 'Tenhle termín už je navržený.'; st.classList.add('err'); return; }
+  $('#addBtn').disabled = true; st.textContent = 'Ukládám…';
+  try { await store.add(raceId, start, me); st.textContent = 'Přidáno ✓ (tvůj hlas ✅ je u něj rovnou)'; st.classList.add('ok'); $('#newDate').value=''; }
+  catch(e){ console.error(e); st.textContent = 'Uložení se nepovedlo.'; st.classList.add('err'); }
+  finally { $('#addBtn').disabled = false; }
+});
+
+/* ---------- start ---------- */
+let unsub = null;
+store.onUser(id => {
+  me = id && DRIVERS.some(d=>d.id===id) ? id : null;
+  $('#loginCard').classList.toggle('hide', !!me);
+  $('#app').classList.toggle('hide', !me);
+  if (!me){ if (unsub){ unsub(); unsub = null; } slots = []; renderLoginDrivers(); return; }
+  const d = driver(me);
+  $('#meLabel').innerHTML = `Přihlášen: <b style="color:${d.color}">${esc(d.name)}</b>`;
+  if (!unsub){ unsub = store.watch((data, err) => {
+    if (err){ $('#races').innerHTML = '<div class="card err">Termíny se nepodařilo načíst.</div>'; return; }
+    slots = data; render(); if (!$('#newRace').options.length) fillRaceSelect();
+  }); }
+});
+renderLoginDrivers();
+</script>
+</body>
+</html>
