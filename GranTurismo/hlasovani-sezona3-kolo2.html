@@ -76,7 +76,7 @@ th{color:var(--muted);font-weight:600}
   <a class="back" href="hlasovani-sezona3.html">← 1. kolo hlasování</a>
   <div class="kicker">Gran Turismo 7 • 3. ročník • 2. kolo</div>
   <h1>Rozstřel: které dvě série?</h1>
-  <p class="lead">V 1. kole skončily <b>Gr.4, Shuffle race a Supersporty</b> nerozhodně, všechny měly po 3 hlasech. Místa jsou ale jen dvě. Seřaď je proto od té, kterou chceš nejvíc, po tu, kterou chceš nejmíň. 1. místo = 2 body, 2. místo = 1 bod, 3. místo = 0 bodů. Do sezóny jdou dvě série s nejvíc body. Při shodě rozhoduje počet prvních míst.</p>
+  <p class="lead">V 1. kole skončily <b>Gr.4, Shuffle race a Supersporty</b> nerozhodně, všechny měly po 3 hlasech. Místa jsou ale jen dvě. Seřaď je proto od té, kterou chceš nejvíc, po tu, kterou chceš nejmíň. 1. místo = 2 body, 2. místo = 1 bod, 3. místo = 0 bodů. Do sezóny jdou dvě série s nejvíc body. Při shodě rozhoduje počet prvních míst, a když nestačí ani to, vzájemný souboj: kolik z vás dalo jednu sérii výš než druhou. Když hlasuje všech pět, souboj skončí vždycky aspoň 3 : 2.</p>
 
   <div id="demoNote" class="demo hide">Ukázkový režim – nic se neukládá do databáze, ve Výsledcích jsou smyšlené hlasy.</div>
 
@@ -205,13 +205,20 @@ async function renderResults(){
   box.innerHTML = '<div class="card muted">Načítám…</div>';
   let votes;
   try { votes = await store.all(); } catch(e){ console.error(e); box.innerHTML = '<div class="card err">Výsledky se nepodařilo načíst.</div>'; return; }
+  const h2h = (x, y) => votes.filter(v => { const o=v.order||[]; return o.indexOf(x) >= 0 && o.indexOf(x) < o.indexOf(y); }).length;
   const score = OPTIONS.map(o => {
     const pts = votes.reduce((s,v)=>{ const i=(v.order||[]).indexOf(o.id); return s + (i>=0 ? POINTS[i] : 0); },0);
     const firsts = votes.filter(v=>(v.order||[])[0]===o.id).length;
     return { ...o, pts, firsts };
-  }).sort((a,b)=> b.pts-a.pts || b.firsts-a.firsts);
-  const key = s => s.pts*100 + s.firsts;
-  const cut = score[WIN-1], tieAtCut = score[WIN] && key(score[WIN]) === key(cut);
+  }).sort((a,b)=> b.pts-a.pts || b.firsts-a.firsts || h2h(b.id,a.id)-h2h(a.id,b.id));
+  // Shoda na hranici postupu: stejné body i první místa -> rozhoduje vzájemný souboj dvojice.
+  const cut = score[WIN-1], next = score[WIN];
+  let duel = null, tieAtCut = false;
+  if (next && cut.pts === next.pts && cut.firsts === next.firsts){
+    const a = h2h(cut.id, next.id), b = h2h(next.id, cut.id);
+    if (a === b) tieAtCut = true; else duel = { win: cut.name, lose: next.name, a, b };
+  }
+  const cls = (s, i) => votes.length === 0 ? '' : i < WIN ? (tieAtCut && i === WIN-1 ? 'tie' : 'win') : (tieAtCut && i === WIN ? 'tie' : '');
   const max = Math.max(1, ...score.map(s=>s.pts));
   const missing = DRIVERS.filter(d=>!votes.some(v=>v.name===d.name)).map(d=>d.name);
   const name = id => (OPTIONS.find(o=>o.id===id)||{name:id}).name;
@@ -220,9 +227,11 @@ async function renderResults(){
       <div class="voters" style="margin-top:8px">${votes.map(v=>`<span class="pill">${esc(v.name)}</span>`).join('') || '<span class="muted small">zatím nikdo</span>'}</div>
       ${missing.length?`<p class="muted small" style="margin:10px 0 0">Ještě nehlasoval: ${esc(missing.join(', '))}</p>`:''}</div>
     <div class="card"><h2>Pořadí</h2>
-      ${score.map((s,i)=>{ const cls = votes.length===0 ? '' : (key(s)>key(cut) ? 'win' : key(s)===key(cut) ? (tieAtCut?'tie':'win') : ''); return `
-        <div class="bar ${cls}"><span class="lbl">${esc(s.name)}</span><span class="track"><span class="fill" style="width:${Math.round(s.pts/max*100)}%"></span></span><span class="v">${s.pts} b. · ${s.firsts}× 1.</span></div>`; }).join('')}
-      <p class="muted small" style="margin:10px 0 0">1. místo = 2 body, 2. = 1 bod, 3. = 0. Při shodě bodů rozhoduje počet prvních míst.</p>
+      ${score.map((s,i)=>`
+        <div class="bar ${cls(s,i)}"><span class="lbl">${esc(s.name)}</span><span class="track"><span class="fill" style="width:${Math.round(s.pts/max*100)}%"></span></span><span class="v">${s.pts} b. · ${s.firsts}× 1.</span></div>`).join('')}
+      ${duel ? `<p class="small" style="margin:10px 0 0;color:var(--amber)">Shoda bodů i prvních míst – rozhodl vzájemný souboj: ${esc(duel.win)} před ${esc(duel.lose)} ${duel.a} : ${duel.b}.</p>` : ''}
+      ${tieAtCut ? `<p class="small err" style="margin:10px 0 0">Pořád shoda i ve vzájemném souboji (nehlasovali všichni?) – rozhodne Viki.</p>` : ''}
+      <p class="muted small" style="margin:10px 0 0">1. místo = 2 body, 2. = 1 bod, 3. = 0. Při shodě rozhoduje počet prvních míst, pak vzájemný souboj.</p>
     </div>
     <div class="card"><h2>Kdo jak hlasoval</h2>
       <table><tr><th>Jezdec</th><th>1.</th><th>2.</th><th>3.</th></tr>
