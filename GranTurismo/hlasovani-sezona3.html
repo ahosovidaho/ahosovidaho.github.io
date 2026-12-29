@@ -111,6 +111,10 @@ label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
   <h1>Hlasování o podobě sezóny</h1>
   <p class="lead">25 závodů = 5 sérií po 5 závodech. Tři série jsou dané, o dvou zbývajících rozhodneme hlasováním. U každé série vyber formát, případně limit PP, a až 10 tratí, které bys chtěl jet. Vyhrává nejvíc hlasů. Hlas můžeš kdykoli upravit – stačí se vrátit, kliknout na své jméno a uložit znovu.</p>
 
+  <div class="card" style="border-left:4px solid var(--amber);margin-bottom:16px">
+    <b>1. kolo je uzavřené</b> – hlasovali všichni, díky! Gr.4, Shuffle race a Supersporty skončily nerozhodně, proto rozhoduje <a href="hlasovani-sezona3-kolo2.html"><b>2. kolo →</b></a>
+    <div class="muted small" style="margin-top:6px">Hlasy z 1. kola zůstávají vidět v záložce Výsledky, měnit už nejdou.</div>
+  </div>
   <div id="demoNote" class="demo hide">Ukázkový režim – nic se neukládá do databáze, v Výsledcích jsou smyšlené hlasy.</div>
 
   <div class="tabs" role="tablist">
@@ -336,7 +340,7 @@ async function save(){
   $('#saveBtn').disabled = true; st.textContent = 'Ukládám…';
   try { await store.save(user.id, data); st.textContent = `Hlas za ${user.name} uložen ✓ Můžeš ho kdykoli změnit.`; st.classList.add('ok'); }
   catch(e){ console.error(e); st.textContent = 'Uložení se nepovedlo. Zkus to znovu, případně dej vědět Viktorovi.'; st.classList.add('err'); }
-  finally { $('#saveBtn').disabled = false; }
+  finally { $('#saveBtn').disabled = CLOSED; }
 }
 
 /* ---------- výsledky ---------- */
@@ -395,7 +399,10 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   $('#view-results').classList.toggle('hide', v!=='results');
   if (v==='results') renderResults();
 }));
-$('#saveBtn').addEventListener('click', e => { e.preventDefault(); save(); });
+// 1. kolo je uzavřené – ukládání vypnuto (zápis zakazují i pravidla Firestore).
+const CLOSED = true;
+if (CLOSED){ $('#saveBtn').disabled = true; $('#saveBtn').textContent = 'Hlasování 1. kola je uzavřené'; }
+$('#saveBtn').addEventListener('click', e => { e.preventDefault(); if (!CLOSED) save(); });
 
 function fmtTime(t){
   const d = t && (t.toDate ? t.toDate() : new Date(t));
