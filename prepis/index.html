@@ -248,8 +248,7 @@
   </div>
 
   <script>
-    // SEM DOPLŇ URL SVÉHO CLOUDFLARE WORKERU:
-    const WORKER_URL = "gemini-prepis.viktor-tamayo.workers.dev";
+    const WORKER_URL = "https://gemini-prepis.viktor-tamayo.workers.dev";
 
     const passwordInput = document.getElementById("password");
     const dropZone = document.getElementById("dropZone");
@@ -332,10 +331,16 @@
           body: formData,
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Server vrátil neplatný formát (HTTP ${res.status}).`);
+        }
 
         if (!res.ok) {
-          throw new Error(data.error || "Nastala chyba při přepisu.");
+          throw new Error(data.error || `Nastala chyba při přepisu (HTTP ${res.status}).`);
         }
 
         resultText.textContent = data.text;
@@ -359,3 +364,4 @@
   </script>
 </body>
 </html>
+```[cite: 6]
