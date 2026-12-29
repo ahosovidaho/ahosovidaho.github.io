@@ -137,6 +137,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
     }
 
     .top-btn:hover { background: rgba(255, 255, 255, 0.16); }
@@ -613,9 +615,9 @@
       .modes { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 1160px) {
       .head { height: auto; flex-wrap: wrap; gap: 10px 16px; padding: 12px 0 0; }
-      .top-tools { gap: 8px; }
+      .top-tools { gap: 8px; flex-wrap: wrap; }
       nav { order: 3; width: 100%; height: 40px; }
     }
 
@@ -635,6 +637,7 @@
         <button id="tabHistory" type="button">Historie</button>
       </nav>
       <div class="top-tools">
+        <a class="top-btn" href="https://metube.tamayo.cz" target="_blank" rel="noopener noreferrer">Stahování videa ze socek</a>
         <button id="btnDictionary" class="top-btn" type="button">Slovník názvů</button>
         <button id="btnHelp" class="top-btn" type="button">Nápověda</button>
       </div>
