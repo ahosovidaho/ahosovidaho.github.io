@@ -14,6 +14,7 @@ Web pro soukromý šampionát GT7. Stránky jsou statické a jsou publikované z
 | `tracks.json` | Seznam tratí pro našeptávač v administraci. |
 | `layouts.json` | Varianty tratí GT7 ke každé trati z `tracks.json` (výběr „Varianta trati“, pole `varianta` u závodu). Zdroj: databáze gt7info. |
 | `sezona2027.html` | **Aktuální sezóna 2027** (kopie stránky 2026): série Gr.4 / Formule SF23 / IMSA / Bazarovky / Shuffle, kalendář v `CALENDAR_2027`, záložka Termíny. Bodování podle roku závodu (`POINTS_BY_SEASON`: do 2026 10-8-6-4-2, od 2027 25-18-15-12-10). |
+| `sezona2027-predstaveni.html` | Článek o sezóně 2027 (novinky, výzvy, na co se zaměřit) – odkaz z Novinek. |
 | `novinky.html` | Stránka Novinky (i jako záložka v `sezona2027.html`). Vypisuje položky z `novinky.json`, nejnovější nahoře. |
 | `novinky.json` | Seznam novinek. |
 | `hlasovani-sezona3.html` | Hlasování o podobě 3. ročníku (série, formát, limit PP, tratě). Hlasy ve Firestore v kolekci `hlasovani_sezona3` (dokument = jezdec), bez přihlášení – hlasující si vybere své jméno. Ukázka bez databáze: `?demo=1`. |

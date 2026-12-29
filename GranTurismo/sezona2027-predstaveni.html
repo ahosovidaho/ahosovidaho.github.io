@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sezóna 2027 – co je nového a na co se zaměřit</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #161f30;
+            --card-border: #23324d;
+            --accent-blue: #38bdf8;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-amber: #f59e0b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 24px 16px;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #ffffff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .stat b { color: #ffffff; font-size: 1.1rem; margin-right: 4px; }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 36px;
+            margin-bottom: 16px;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3 { font-size: 1.1rem; color: #ffffff; margin-bottom: 8px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .card.hero { border-color: var(--accent-red); }
+        .card.hero h3 { color: var(--accent-red); }
+
+        .card p { font-size: 0.95rem; color: #cbd5e1; margin-bottom: 10px; }
+
+        .card ul { list-style-type: none; padding-left: 0; }
+
+        .card ul li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        .card ul li::before {
+            content: "•";
+            position: absolute;
+            left: 4px;
+            color: var(--accent-blue);
+            font-weight: bold;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .card strong { color: #ffffff; }
+
+        .table-container {
+            overflow-x: auto;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+
+        th, td { padding: 14px 18px; border-bottom: 1px solid var(--card-border); }
+
+        th { background-color: rgba(35, 50, 77, 0.5); color: var(--text-main); font-weight: 700; }
+
+        tr:last-child td { border-bottom: none; }
+
+        td.muted { color: var(--text-muted); }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            white-space: nowrap;
+        }
+
+        .tag.race { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+        .actions-list { display: grid; gap: 12px; }
+
+        .action-item {
+            background-color: var(--card-bg);
+            border-left: 4px solid var(--accent-green);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--card-border);
+            border-right: 1px solid var(--card-border);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .action-item.amber { border-left-color: var(--accent-amber); }
+
+        .action-item strong { color: #ffffff; display: block; margin-bottom: 4px; }
+
+        .action-item p { font-size: 0.92rem; color: #94a3b8; margin: 0; }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--card-border);
+            padding-top: 20px;
+        }
+
+        footer a { color: var(--accent-blue); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+    
+        .lead-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; margin-bottom: 8px; color: #cbd5e1; font-size: 1rem; }
+        .lead-box strong { color: #fff; }
+        .pill { display:inline-block; font-size:0.78rem; font-weight:700; padding:2px 9px; border-radius:9999px; margin-right:6px; }
+        .p-out { background: rgba(148,163,184,0.15); color: var(--text-muted); text-decoration: line-through; }
+        .p-in { background: rgba(34,197,94,0.15); color: var(--accent-green); }
+        .driver { border-top: 3px solid var(--c); }
+        .driver h3 { color: var(--c); }
+        .driver .num { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+        td.hl { color: #fff; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="badge">Hric-Pic-Ma-Ma-Tama GT7 Championship</div>
+        <h1>Sezóna 2027: co je nového</h1>
+        <p>Dvě nové série, bodování jako v F1, 12 tratí, které v šampionátu ještě nebyly, a na co se zaměřit</p>
+        <div class="stats">
+            <div class="stat"><b>25</b>závodů</div>
+            <div class="stat"><b>5</b>sérií</div>
+            <div class="stat"><b>2</b>nové série</div>
+            <div class="stat"><b>12</b>nových tratí</div>
+            <div class="stat"><b>25</b>bodů za výhru</div>
+        </div>
+    </header>
+
+    <main>
+        <div class="lead-box">
+            Třetí ročník zachovává osvědčený formát <strong>5 sérií × 5 závodů</strong> a jede se zase po kolech: v každém kole jeden závod z každé série.
+            O podobě sezóny jsme rozhodli hlasováním všech pěti jezdců, nakonec ve dvou kolech. A změn je víc, než se na první pohled zdá.
+        </div>
+
+        <!-- 1. CO JE NOVÉHO -->
+        <section>
+            <h2>🆕 Co je nového</h2>
+            <div class="grid">
+                <div class="card hero">
+                    <h3>Série</h3>
+                    <p><span class="pill p-out">NASCAR</span><span class="pill p-out">Individuální závody</span></p>
+                    <p><span class="pill p-in">Gr.4</span><span class="pill p-in">Shuffle race</span></p>
+                    <ul>
+                        <li><strong>Formule</strong> přesedlala z F3500 na <strong>Super Formula SF23</strong>.</li>
+                        <li><strong>Bazarovky</strong> mají vyšší limit: auto do <strong>150 000 Cr</strong>.</li>
+                        <li>IMSA zůstává: Gr.3 s tuningem, nově s limitem <strong>800 PP</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Bodování jako v F1</h3>
+                    <p>Místo <strong>10-8-6-4-2</strong> se boduje <strong>25-18-15-12-10</strong>. Bez bonusů za pole position i nejrychlejší kolo, stejně jako v dnešní F1.</p>
+                    <ul>
+                        <li>Poslední, páté místo má nově <strong>40 %</strong> bodů vítěze (dřív 20 %). Konec pole je blíž špičce.</li>
+                        <li>Vynechaný závod bolí víc: oproti pátému místu přijdeš o 10 bodů místo 2.</li>
+                        <li>Body z roku 2026 zůstávají postaru, archiv se nepřepočítává.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Termíny a přihlášení</h3>
+                    <p>Na webu přibyla záložka <strong>Termíny</strong>. Kdokoli z nás navrhne termín, ostatní kliknou ✅ / 🤔 / ❌. Když můžou všichni, termín je <strong>domluvený</strong>.</p>
+                    <p>Každý má vlastní přihlášení jménem a heslem, takže nikdo nemůže hlasovat ani navrhovat za někoho jiného.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. JAK SE HLASOVALO -->
+        <section>
+            <h2>🗳️ Jak se hlasovalo</h2>
+            <div class="actions-list">
+                <div class="action-item">
+                    <strong>1. kolo: trojitá shoda</strong>
+                    <p>Ke třem pevným sériím jsme vybírali dvě z pěti návrhů. Gr.4, Shuffle race i Supersporty skončily shodně na 3 hlasech. Gr.1 nedostala žádný.</p>
+                </div>
+                <div class="action-item">
+                    <strong>2. kolo: rozstřel</strong>
+                    <p>Seřazením tří sérií vyhrál Shuffle race se 7 body. Gr.4 a Supersporty měly po 4 bodech i po jednom prvním místě, takže rozhodl vzájemný souboj: <strong>3 : 2 pro Gr.4</strong>.</p>
+                </div>
+                <div class="action-item amber">
+                    <strong>Tratě</strong>
+                    <p>Každý vybral až 10 tratí na sérii a do kalendáře šlo 5 s nejvíc hlasy. Pravidlo: v jedné sérii se trať neopakuje a stejná trať ve stejné variantě se nepojede dvakrát za sezónu.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SÉRIE A VÝZVY -->
+        <section>
+            <h2>🏁 Série a jejich výzvy</h2>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Série</th><th>Pravidla</th><th>Hlavní výzva</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Gr.4</strong> <span class="tag">nová</span></td><td class="muted">BoP</td><td>Auta jsou srovnaná, rozhoduje čistě řidič. Nejvyrovnanější série roku.</td></tr>
+                        <tr><td><strong>Formule SF23</strong></td><td class="muted">bez úprav</td><td>Nejrychlejší auto sezóny s obrovským přítlakem. Chyby se tu trestají nejvíc.</td></tr>
+                        <tr><td><strong>IMSA</strong></td><td class="muted">Gr.3, tuning, max 800 PP</td><td>Kdo najde nejlepší nastavení pod limit 800 PP, má náskok ještě před startem.</td></tr>
+                        <tr><td><strong>Bazarovky</strong></td><td class="muted">bez úprav, max 150 000 Cr</td><td>Závod začíná v autobazaru. Výběr auta je polovina úspěchu.</td></tr>
+                        <tr><td><strong>Shuffle race</strong> <span class="tag race">nová</span></td><td class="muted">náhodná auta</td><td>Auto přidělí hra. Vyhraje ten, kdo se nejrychleji sžije s čímkoli.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. KALENDÁŘ -->
+        <section>
+            <h2>🗓️ Kalendář</h2>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Kolo</th><th>Gr.4</th><th>Formule SF23</th><th>IMSA</th><th>Bazarovky</th><th>Shuffle</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Brands Hatch GP</td><td>Interlagos</td><td>SUGO</td><td>Tsukuba</td><td>Daytona Road Course</td></tr>
+                        <tr><td>2</td><td>Alsace Village</td><td>Monza</td><td>Fuji</td><td>Goodwood</td><td>Kyoto Yamagiwa</td></tr>
+                        <tr><td>3</td><td>Red Bull Ring Short</td><td>Nürburgring GP</td><td>Red Bull Ring</td><td>Trial Mountain</td><td>Deep Forest</td></tr>
+                        <tr><td>4</td><td>Autumn Ring West</td><td>Gilles Villeneuve</td><td>Barcelona GP</td><td>Watkins Glen Long</td><td>Tokyo Expressway South</td></tr>
+                        <tr><td>5</td><td class="hl">Bathurst</td><td class="hl">Barcelona bez šikany</td><td class="hl">Spa-Francorchamps</td><td class="hl">Lago Maggiore Full</td><td class="hl">Suzuka</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted" style="font-size:0.9rem;margin-top:-16px">Termíny se domlouvají průběžně v záložce Termíny na stránce sezóny.</p>
+        </section>
+
+        <!-- 5. NA CO SE ZAMĚŘIT -->
+        <section>
+            <h2>👀 Na co se zaměřit</h2>
+            <p style="color:#cbd5e1;margin:-6px 0 16px">Pro jezdce i pro každého, kdo bude závody sledovat. Čísla jsou z výsledků sezóny 2026 na tomhle webu.</p>
+
+            <div class="grid">
+                <div class="card driver" style="--c:#ff058a">
+                    <h3>Viki – obhájce</h3>
+                    <div class="num">2026: 16 výher z 25 · 9 pole positions · 23 pódií</div>
+                    <p>Loni dominoval jako nikdo. V nové sezóně se ale vrací většina tratí, na kterých vyhrál (Interlagos, Monza, Gilles Villeneuve, Barcelona, Spa, Lago Maggiore), a k tomu přibývá 12 neznámých. <strong>Udrží tempo i v Shuffle, kde si auto nevybere?</strong></p>
+                </div>
+                <div class="card driver" style="--c:#d0e0e3">
+                    <h3>Maty – stálice pódia</h3>
+                    <div class="num">2026: 4 výhry · 20 pódií · vítěz finále F1 v Abú Zabí</div>
+                    <p>Po Vikim nejvíc pódií v celém poli. Loni skončil v celkovém pořadí druhý. Pokud bude mít v nové sezóně stejnou stabilitu, nové bodování ho drží těsně za špičkou.</p>
+                </div>
+                <div class="card driver" style="--c:#00ffea">
+                    <h3>Hardy – věčně druhý?</h3>
+                    <div class="num">2026: 3 výhry · 10× druhé místo · 5 pole positions</div>
+                    <p>Deset druhých míst za sezónu, víc než kdokoli jiný. Na <strong>Fuji</strong> loni v IMSA vyhrál z pole position a Fuji se v IMSA vrací ve 2. kole. Promění konečně druhá místa ve výhry?</p>
+                </div>
+                <div class="card driver" style="--c:#7d85c0">
+                    <h3>Ondra – král finále</h3>
+                    <div class="num">2026: vítěz finále na Nordschleife · 4 pole positions</div>
+                    <p>Uzavřel loňskou sezónu výhrou v nejtěžším závodě roku. Rychlost v kvalifikaci má (4 pole positions), teď jde o to proměnit ji ve výhry i během sezóny.</p>
+                </div>
+                <div class="card driver" style="--c:#ffff66">
+                    <h3>Mára – největší vítěz nového bodování</h3>
+                    <div class="num">2026: výhra na Special Stage Route X</div>
+                    <p>Nové bodování mu pomůže ze všech nejvíc. Páté místo má teď 10 bodů místo 2, takže každý dojetý závod se počítá. A Shuffle race, kde mají všichni náhodná auta, je pro něj šance na překvapení.</p>
+                </div>
+            </div>
+
+            <h2 style="margin-top:8px">📍 Závody, které nevynechat</h2>
+            <div class="actions-list">
+                <div class="action-item">
+                    <strong>Kolo 1 – Brands Hatch, SUGO, Tsukuba</strong>
+                    <p>Hned úvodní kolo je plné tratí, které v šampionátu ještě nebyly. Nikdo nemá výhodu ze zkušenosti.</p>
+                </div>
+                <div class="action-item">
+                    <strong>Kolo 2 – IMSA na Fuji</strong>
+                    <p>Odveta za rok 2026: Hardy tu loni vyhrál z pole position před Matym.</p>
+                </div>
+                <div class="action-item">
+                    <strong>Kolo 3 – Red Bull Ring dvakrát v jednom kole</strong>
+                    <p>IMSA na plné trati, Gr.4 na krátké variantě. Stejné místo, úplně jiný závod.</p>
+                </div>
+                <div class="action-item">
+                    <strong>Kolo 4 – Autumn Ring West</strong>
+                    <p>Úplně nová trať z aktualizace 1.73 a první závod šampionátu na ní. Tady nikdo nemá najeto.</p>
+                </div>
+                <div class="action-item amber">
+                    <strong>Kolo 5 – velké finále</strong>
+                    <p>Bathurst (Gr.4), Barcelona bez šikany (Formule), Spa (IMSA), Lago Maggiore (Bazarovky) a Suzuka (Shuffle). Na Spa i v Lago Maggiore loni vyhrál Viki. Kdo mu je letos sebere?</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p style="margin-bottom:8px"><a href="sezona2027.html">→ Stránka sezóny 2027</a> · <a href="sezona2027.html#novinky">← Všechny novinky</a></p>
+        <p>Hric-Pic-Ma-Ma-Tama GT7 Championship • Statistiky z výsledků sezóny 2026 na tamayo.cz (stav k 29. 12. 2026)</p>
+    </footer>
+</div>
+
+</body>
+</html>
