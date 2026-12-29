@@ -612,6 +612,14 @@
       .layout { grid-template-columns: 1fr; }
       .modes { grid-template-columns: 1fr; }
     }
+
+    @media (max-width: 640px) {
+      .head { height: auto; flex-wrap: wrap; gap: 10px 16px; padding: 12px 0 0; }
+      .top-tools { gap: 8px; }
+      nav { order: 3; width: 100%; height: 40px; }
+    }
+
+    .privacy-note { margin: 12px 0; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -665,6 +673,7 @@
               </div>
             </div>
             <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav" hidden />
+            <p class="privacy-note">Nahrávka se odesílá přes Cloudflare ke zpracování do Google Gemini. Nenahrávejte rozhovory s chráněnými zdroji ani neveřejné informace.</p>
 
             <div class="modes">
               <button type="button" class="mode-btn active" data-mode="verbatim">
@@ -715,9 +724,9 @@
             <div class="opt-row">
               <div>
                 <strong>Ukládat do historie prohlížeče</strong>
-                <small>Posledních 20 přepisů jen ve vašem zařízení</small>
+                <small>Posledních 20 přepisů jen v tomto prohlížeči. Na sdíleném počítači nechte vypnuté.</small>
               </div>
-              <input type="checkbox" id="saveHistory" checked />
+              <input type="checkbox" id="saveHistory" />
             </div>
           </div>
         </section>
@@ -786,6 +795,7 @@
     const HISTORY_KEY = "tamayo_prepis_history_v1";
     const DICT_KEY = "tamayo_prepis_dict_v1";
     const PWD_KEY = "prepis_password";
+    const SAVE_KEY = "tamayo_prepis_save_history_v1";
 
     const $ = (id) => document.getElementById(id);
 
@@ -794,6 +804,10 @@
     let plainText = "";
     let lastModelUsed = "";
     let timerId = null;
+    // Režim a název zobrazeného přepisu (nezávisle na volbě pro další nahrávku)
+    let resultMode = "verbatim";
+    let resultTitle = "";
+    let activeRequest = null;
 
     const modeLabels = {
       verbatim: "Doslovně",
@@ -811,6 +825,12 @@
       $("password").type = isPwd ? "text" : "password";
       $("togglePwd").textContent = isPwd ? "Skrýt" : "Zobrazit";
     });
+
+    // Historie je ve výchozím stavu vypnutá, volba se pamatuje
+    $("saveHistory").checked = localStorage.getItem(SAVE_KEY) === "1";
+    $("saveHistory").onchange = () => {
+      try { localStorage.setItem(SAVE_KEY, $("saveHistory").checked ? "1" : "0"); } catch {}
+    };
 
     // Slovník názvů
     function getDict() {
@@ -876,7 +896,7 @@
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         selectedMode = btn.dataset.mode;
-        $("activeModeTag").textContent = modeLabels[selectedMode];
+        if (!plainText) $("activeModeTag").textContent = modeLabels[selectedMode];
       };
     });
 
@@ -906,12 +926,16 @@
       $("submitBtn").disabled = true;
     };
 
+    function baseName(file) {
+      return file.name.replace(/\.[^.]+$/, "");
+    }
+
     function setFile(file) {
       selectedFile = file;
       const mb = (file.size / (1024 * 1024)).toFixed(1);
       $("fileName").textContent = `${file.name} · ${mb} MB`;
       $("fileChip").style.display = "flex";
-      $("docTitle").textContent = file.name.replace(/\.[^.]+$/, "");
+      if (!plainText) $("docTitle").textContent = baseName(file);
       $("submitBtn").disabled = false;
       setStatus("", "");
     }
@@ -981,9 +1005,14 @@
       $("noticeBox").hidden = true;
       startProgress();
 
+      const request = new AbortController();
+      activeRequest = request;
+      const mode = selectedMode;
+      const title = baseName(selectedFile);
+
       const fd = new FormData();
       fd.append("file", selectedFile);
-      fd.append("mode", selectedMode);
+      fd.append("mode", mode);
       const dict = getDict();
       if (dict) fd.append("glossary", dict);
 
@@ -992,8 +1021,10 @@
           method: "POST",
           headers: { "X-App-Password": pwd },
           body: fd,
+          signal: request.signal,
         });
         const raw = await res.text();
+        if (activeRequest !== request) return;
         let data;
         try { data = JSON.parse(raw); } catch {
           throw new Error(`Server vrátil neplatný formát (HTTP ${res.status}).`);
@@ -1001,36 +1032,51 @@
         if (!res.ok) throw new Error(data.error || `Chyba přepisu (HTTP ${res.status}).`);
 
         stopProgress(true);
-        plainText = data.text || "";
-        lastModelUsed = data.modelUsed || "";
-        renderResult(plainText, "");
+        showResult({ text: data.text || "", modelUsed: data.modelUsed || "", mode, title });
 
-        if (lastModelUsed.includes("lite")) {
-          $("noticeBox").textContent =
-            "Přepis dokončen v úsporném režimu (služba byla vytížená). U jmen, cizích názvů a čísel udělejte rychlou kontrolu.";
-          $("noticeBox").hidden = false;
-        }
-
-        $("modelInfo").textContent = lastModelUsed ? `Režim: ${modeLabels[selectedMode]}` : "Hotovo";
-        setStatus("Hotovo.", "ok");
-
+        let saved = true;
         if ($("saveHistory").checked) {
-          saveToHistory({
+          saved = saveToHistory({
             id: crypto.randomUUID(),
-            title: $("docTitle").textContent,
-            mode: selectedMode,
+            title,
+            mode,
             created: new Date().toISOString(),
             text: plainText,
             modelUsed: lastModelUsed,
           });
         }
+        if (saved) setStatus("Hotovo.", "ok");
+        else setStatus("Přepis je hotový, ale do historie se neuložil (úložiště prohlížeče je plné). Zkopírujte ho nebo exportujte.", "err");
       } catch (err) {
+        if (activeRequest !== request) return;
         stopProgress(false);
         setStatus(err.message, "err");
       } finally {
-        $("submitBtn").disabled = false;
+        if (activeRequest === request) {
+          activeRequest = null;
+          $("submitBtn").disabled = !selectedFile;
+        }
       }
     };
+
+    function showResult({ text, modelUsed, mode, title }) {
+      plainText = text;
+      lastModelUsed = modelUsed;
+      resultMode = mode;
+      resultTitle = title;
+      $("docTitle").textContent = title;
+      $("activeModeTag").textContent = modeLabels[mode] || mode;
+      $("noticeBox").hidden = !modelUsed.includes("lite");
+      $("noticeBox").textContent =
+        "Přepis dokončen v úsporném režimu (služba byla vytížená). U jmen, cizích názvů a čísel udělejte rychlou kontrolu.";
+      $("modelInfo").textContent = `Režim: ${modeLabels[mode] || mode}`;
+      renderResult(plainText, "");
+    }
+
+    const ROLE = "(?:Redaktorka|Redaktor|Respondentka|Respondent|Kameramanka|Kameraman|Neznámý mluvčí|Neznámá mluvčí)\\s*\\d*";
+    const ROLE_RE = new RegExp(`^(${ROLE}):\\s*([\\s\\S]*)$`, "i");
+    // Nový blok začíná prázdným řádkem, nebo řádkem s další rolí
+    const BLOCK_RE = new RegExp(`\\n{2,}|\\n(?=${ROLE}:)`, "i");
 
     function renderResult(text, query) {
       $("emptyState").hidden = true;
@@ -1039,36 +1085,32 @@
       $("downloadBtn").disabled = !text;
       $("copyBtn").disabled = !text;
 
-      const blocks = text.split(/\n{2,}/);
+      const blocks = text.split(BLOCK_RE);
       const rolesFound = new Set();
       let matches = 0;
-      const q = (query || "").trim().toLowerCase();
+      const q = (query || "").trim();
 
       const html = blocks.map((block) => {
         const t = block.trim();
         if (!t) return "";
         if (t === "---") return `<hr class="hr-sep" />`;
 
-        const m = t.match(/^(Redaktor|Redaktorka|Respondent\s*\d*|Kameraman\s*\d*|Neznámý mluvčí\s*\d*):\s*([\s\S]*)$/i);
+        const m = t.match(ROLE_RE);
         let roleHtml = "";
         let body = t;
 
         if (m) {
           const roleName = m[1];
           rolesFound.add(roleName.toLowerCase());
-          const isUnknown = /neznámý|kameraman/i.test(roleName);
+          const isUnknown = /neznám|kameraman/i.test(roleName);
           roleHtml = `<span class="role ${isUnknown ? "unknown" : ""}">${escapeHtml(roleName)}:</span>`;
           body = m[2];
         }
 
         if (q) {
-          const lower = t.toLowerCase();
-          let pos = 0;
-          while ((pos = lower.indexOf(q, pos)) !== -1) {
-            matches++;
-            pos += q.length;
-          }
-          body = highlightText(body, query.trim());
+          const hit = highlightText(body, q);
+          matches += hit.count;
+          body = hit.html;
         } else {
           body = escapeHtml(body);
         }
@@ -1092,7 +1134,12 @@
     function highlightText(text, q) {
       const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const re = new RegExp(`(${escapedQ})`, "gi");
-      return escapeHtml(text).replace(re, "<mark>$1</mark>");
+      // Liché části jsou shody; HTML se ošetří až po rozdělení původního textu
+      const parts = text.split(re);
+      return {
+        count: (parts.length - 1) / 2,
+        html: parts.map((x, i) => (i % 2 ? `<mark>${escapeHtml(x)}</mark>` : escapeHtml(x))).join(""),
+      };
     }
 
     // Vyhledávání
@@ -1111,18 +1158,24 @@
     };
 
     $("downloadBtn").onclick = () => {
-      const base = ($("docTitle").textContent || "prepis").replace(/[\\/:*?"<>|]/g, "_");
+      const base = (resultTitle || "prepis").replace(/[\\/:*?"<>|]/g, "_");
       const blob = new Blob([plainText], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${base}-${selectedMode}.txt`;
+      a.download = `${base}-${resultMode}.txt`;
       a.click();
       URL.revokeObjectURL(url);
     };
 
     // Nový přepis
     $("btnNew").onclick = () => {
+      if (activeRequest) {
+        const running = activeRequest;
+        activeRequest = null;
+        running.abort();
+        stopProgress(false);
+      }
       plainText = "";
       lastModelUsed = "";
       selectedFile = null;
@@ -1130,6 +1183,7 @@
       $("fileChip").style.display = "none";
       $("submitBtn").disabled = true;
       $("docTitle").textContent = "Nový přepis";
+      $("activeModeTag").textContent = modeLabels[selectedMode];
       $("resultBody").hidden = true;
       $("emptyState").hidden = false;
       $("noticeBox").hidden = true;
@@ -1150,7 +1204,12 @@
 
     function saveToHistory(entry) {
       const list = [entry, ...loadHistory()].slice(0, 20);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        return true;
+      } catch {
+        return false;
+      }
     }
 
     function renderHistory() {
@@ -1173,13 +1232,13 @@
         btn.onclick = () => {
           const item = loadHistory().find((x) => x.id === btn.dataset.open);
           if (!item) return;
-          plainText = item.text;
-          lastModelUsed = item.modelUsed || "";
-          selectedMode = item.mode || "verbatim";
-          $("docTitle").textContent = item.title;
-          $("activeModeTag").textContent = modeLabels[selectedMode];
           $("tabWork").click();
-          renderResult(plainText, "");
+          showResult({
+            text: item.text,
+            modelUsed: item.modelUsed || "",
+            mode: item.mode || "verbatim",
+            title: item.title,
+          });
         };
       });
     }
