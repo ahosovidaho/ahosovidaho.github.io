@@ -72,6 +72,13 @@
       color: #fff;
     }
 
+    .brand-logo {
+      height: 30px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
     .brand-badge {
       font-size: 0.68rem;
       letter-spacing: 0.06em;
@@ -611,6 +618,7 @@
   <header>
     <div class="wrap head">
       <a class="brand" href="#work">
+        <img class="brand-logo" src="./VT_LOGO_WHITE.svg" alt="VT logo" />
         <span>Přepisy</span>
         <span class="brand-badge">tamayo.cz</span>
       </a>
@@ -1041,14 +1049,14 @@
         if (!t) return "";
         if (t === "---") return `<hr class="hr-sep" />`;
 
-        const m = t.match(/^(Redaktor|Redaktorka|Respondent\s*\d*|Neznámý mluvčí):\s*([\s\S]*)$/i);
+        const m = t.match(/^(Redaktor|Redaktorka|Respondent\s*\d*|Kameraman\s*\d*|Neznámý mluvčí\s*\d*):\s*([\s\S]*)$/i);
         let roleHtml = "";
         let body = t;
 
         if (m) {
           const roleName = m[1];
           rolesFound.add(roleName.toLowerCase());
-          const isUnknown = /neznámý/i.test(roleName);
+          const isUnknown = /neznámý|kameraman/i.test(roleName);
           roleHtml = `<span class="role ${isUnknown ? "unknown" : ""}">${escapeHtml(roleName)}:</span>`;
           body = m[2];
         }
