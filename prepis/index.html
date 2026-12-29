@@ -3,517 +3,1183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Přepis audia</title>
+  <title>Přepis audia · tamayo.cz</title>
   <style>
     :root {
-      --bg: #f5f5f7;
-      --card: #ffffff;
-      --text: #1d1d1f;
-      --muted: #6e6e73;
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --border: #d2d2d7;
-      --radius: 18px;
+      --blue: #125cd9;
+      --blue-hover: #0a49b5;
+      --ink: #11223f;
+      --muted: #596b83;
+      --line: #dce4ee;
+      --line-strong: #c7d3e3;
+      --bg: #f4f7fb;
+      --hover: #edf4ff;
+      --nav: #0b2143;
+      --radius: 15px;
+      --pad: 22px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       line-height: 1.5;
-      padding: 40px 20px;
-      display: flex;
-      justify-content: center;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      width: 100%;
-      max-width: 720px;
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
     }
 
+    button, select { cursor: pointer; }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid #6ab0ff;
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      width: min(1320px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Top bar */
     header {
-      text-align: center;
-      margin-bottom: 28px;
+      background: var(--nav);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(16, 36, 72, 0.12);
     }
 
-    header h1 {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
-      margin-bottom: 20px;
-    }
-
-    .password-row {
+    .head {
+      height: 68px;
       display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
+      align-items: center;
+      gap: 24px;
     }
 
-    input[type="password"] {
-      flex: 1;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: #fff;
     }
 
-    input[type="password"]:focus {
-      border-color: var(--accent);
+    .brand-badge {
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #d7eaff;
     }
 
-    .drop-zone {
-      border: 2px dashed var(--border);
-      border-radius: 14px;
-      padding: 36px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      background: #fafafa;
+    nav {
+      display: flex;
+      align-self: stretch;
+      gap: 22px;
     }
 
-    .drop-zone.dragover {
-      border-color: var(--accent);
-      background: #f0f7ff;
+    nav button {
+      position: relative;
+      background: none;
+      border: none;
+      color: #d2dfef;
+      font-size: 0.92rem;
+      font-weight: 550;
+      padding: 0 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
-    .drop-zone p {
+    nav button.selected, nav button:hover { color: #fff; }
+    nav button.selected::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: #55beff;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .top-tools {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #eef5ff;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* Titlebar */
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 26px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .titlebar h1 {
+      font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .title-sub {
+      font-size: 0.9rem;
       color: var(--muted);
-      font-size: 15px;
-      margin-top: 8px;
     }
 
-    .drop-zone .file-name {
-      color: var(--text);
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
       font-weight: 600;
-      margin-top: 10px;
-      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn.subtle {
+      background: #fff;
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .btn.subtle:hover:not(:disabled) {
+      background: var(--hover);
+      border-color: #9cb6d8;
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.primary:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Workspace layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+      padding-bottom: 40px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 6px rgba(30, 60, 102, 0.04), 0 8px 22px rgba(43, 69, 107, 0.03);
+      overflow: hidden;
+    }
+
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-head {
+      padding: 15px var(--pad);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-head h2 {
+      font-size: 1.02rem;
+      font-weight: 650;
+    }
+
+    .panel-body {
+      padding: 18px var(--pad) var(--pad);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .pwd-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .pwd-wrap input {
+      width: 100%;
+      padding: 10px 76px 10px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      background: #f9fbfe;
+    }
+
+    .pwd-toggle {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .pwd-toggle:hover { background: var(--hover); color: var(--blue); }
+
+    .drop {
+      width: 100%;
+      border: 1.5px dashed #9db9dd;
+      background: #f4f8ff;
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .drop:hover, .drop.over {
+      background: #e9f2ff;
+      border-color: var(--blue);
+    }
+
+    .drop strong {
+      display: block;
+      color: var(--blue);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .drop small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .file-chip {
+      display: none;
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      font-size: 0.84rem;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 2px 6px;
     }
 
     .modes {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 20px 0;
+      gap: 8px;
+      margin: 16px 0;
     }
 
     .mode-btn {
-      padding: 12px 10px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      padding: 10px 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
       background: #fff;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: center;
+      text-align: left;
+      transition: all 0.15s ease;
     }
 
+    .mode-btn:hover { background: var(--hover); border-color: #9cb6d8; }
     .mode-btn.active {
-      background: var(--text);
+      background: var(--nav);
+      border-color: var(--nav);
       color: #fff;
-      border-color: var(--text);
     }
 
-    .primary-btn {
+    .mode-btn strong { display: block; font-size: 0.85rem; }
+    .mode-btn span { display: block; font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .mode-btn.active span { color: rgba(255, 255, 255, 0.78); }
+
+    .action-btn {
       width: 100%;
-      padding: 14px;
+      height: 46px;
+      border-radius: 10px;
       border: none;
-      border-radius: 12px;
-      background: var(--accent);
+      background: var(--blue);
       color: #fff;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
+      font-size: 0.96rem;
+      font-weight: 650;
     }
 
-    .primary-btn:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .primary-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .action-btn:hover:not(:disabled) { background: var(--blue-hover); }
+    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .progress-box {
       display: none;
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: #f5f5f7;
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: #f4f7fb;
+      border: 1px solid var(--line);
     }
 
     .progress-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
     }
 
-    .progress-bar {
-      width: 100%;
+    .progress-timer {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .progress-track {
       height: 6px;
       border-radius: 999px;
-      background: #e2e2e7;
+      background: #dce5f1;
       overflow: hidden;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .progress-fill {
       height: 100%;
-      width: 18%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.6s ease;
+      width: 15%;
+      background: var(--blue);
+      transition: width 0.5s ease;
     }
 
     .progress-note {
-      margin-top: 8px;
-      font-size: 13px;
+      margin-top: 7px;
+      font-size: 0.79rem;
       color: var(--muted);
     }
 
     .status {
-      text-align: center;
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 550;
       color: var(--muted);
-      font-size: 14px;
-      margin-top: 14px;
       min-height: 20px;
     }
 
-    .status.error {
-      color: #d70015;
-    }
+    .status.ok { color: #166534; }
+    .status.err { color: #b42318; }
 
-    .result-card {
-      display: none;
-    }
-
-    .result-header {
+    .opt-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid #edf2f7;
+      font-size: 0.88rem;
+    }
+
+    .opt-row:first-child { border-top: 0; padding-top: 0; }
+    .opt-row small { display: block; color: var(--muted); font-size: 0.78rem; }
+
+    /* Result sheet */
+    .sheet {
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toolbar {
+      min-height: 64px;
+      padding: 10px var(--pad);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    .result-header h2 {
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    .result-actions {
+    .toolbar-left {
       display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #edf4ff;
+      color: var(--blue);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .result-notice {
-      display: none;
-      margin-bottom: 14px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #fff8e6;
-      border: 1px solid #f2d58b;
-      color: #6b4e00;
-      font-size: 13.5px;
+    .search-bar {
+      padding: 10px var(--pad);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fbfcfe;
     }
 
-    .secondary-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .search-bar input {
+      flex: 1;
+      padding: 7px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      font-size: 0.88rem;
       background: #fff;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
     }
 
-    .secondary-btn:hover {
-      background: var(--bg);
+    .notice {
+      margin: 14px var(--pad) 0;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: #fff8e6;
+      border: 1px solid #efd287;
+      color: #6b4e00;
+      font-size: 0.85rem;
     }
 
-    .result-text {
-      white-space: pre-wrap;
-      font-size: 15px;
-      line-height: 1.65;
-      color: var(--text);
+    .sheet-body {
+      flex: 1;
+      padding: 22px var(--pad);
+      position: relative;
     }
 
-    @media (max-width: 560px) {
+    .empty {
+      height: 100%;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      gap: 10px;
+    }
+
+    .empty h3 { color: var(--ink); font-size: 1.12rem; }
+    .empty p { max-width: 420px; font-size: 0.92rem; }
+
+    .result-turns {
+      font-size: 0.96rem;
+      line-height: 1.72;
+    }
+
+    .turn {
+      padding: 10px 0;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .turn:last-child { border-bottom: 0; }
+
+    .role {
+      font-weight: 700;
+      color: var(--blue);
+      margin-right: 6px;
+    }
+
+    .role.unknown { color: var(--muted); }
+
+    .hr-sep {
+      border: 0;
+      border-top: 1.5px solid var(--line-strong);
+      margin: 18px 0;
+    }
+
+    .sheet-foot {
+      padding: 12px var(--pad);
+      border-top: 1px solid var(--line);
+      background: #fcfdff;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .sheet-foot .right { margin-left: auto; }
+
+    /* History view */
+    .hist-list { padding: 8px var(--pad) var(--pad); }
+    .hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+    .hist-item:first-child { border-top: 0; }
+    .hist-item strong { display: block; font-size: 0.96rem; }
+    .hist-item small { color: var(--muted); font-size: 0.81rem; }
+
+    /* Modal */
+    dialog {
+      margin: auto;
+      width: min(540px, 92%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 80px rgba(9, 26, 64, 0.25);
+      color: var(--ink);
+    }
+
+    dialog::backdrop { background: rgba(7, 25, 57, 0.48); }
+
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    dialog textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 11px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      resize: vertical;
+      font-size: 0.9rem;
+      margin: 8px 0 14px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
       .modes { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Přepis audia</h1>
-      <p>Nahraj MP3 a získej čistý text během několika sekund.</p>
-    </header>
-
-    <div class="card">
-      <div class="password-row">
-        <input type="password" id="password" placeholder="Přístupové heslo (uloží se v prohlížeči)" />
+  <header>
+    <div class="wrap head">
+      <a class="brand" href="#work">
+        <span>Přepisy</span>
+        <span class="brand-badge">tamayo.cz</span>
+      </a>
+      <nav>
+        <button id="tabWork" class="selected" type="button">Pracovna</button>
+        <button id="tabHistory" type="button">Historie</button>
+      </nav>
+      <div class="top-tools">
+        <button id="btnDictionary" class="top-btn" type="button">Slovník názvů</button>
+        <button id="btnHelp" class="top-btn" type="button">Nápověda</button>
       </div>
+    </div>
+  </header>
 
-      <div class="drop-zone" id="dropZone">
-        <strong>Přetáhni sem audiosoubor (.mp3)</strong>
-        <p>nebo klikni pro výběr ze zařízení (doporučeno do cca 15 MB)</p>
-        <div class="file-name" id="fileName"></div>
-        <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav" hidden />
+  <main class="wrap" id="viewWork">
+    <div class="titlebar">
+      <div>
+        <h1 id="docTitle">Nový přepis</h1>
+        <p class="title-sub">Rozlišení rolí Redaktor / Respondent · čeština i slovenština</p>
       </div>
-
-      <div class="modes">
-        <button class="mode-btn active" data-mode="verbatim">Doslovně</button>
-        <button class="mode-btn" data-mode="summary">Shrnutí</button>
-        <button class="mode-btn" data-mode="both">Doslovně + shrnutí</button>
-      </div>
-
-      <button class="primary-btn" id="submitBtn" disabled>Přepsat audio</button>
-
-      <div class="progress-box" id="progressBox">
-        <div class="progress-top">
-          <span id="progressStage">Odesílám nahrávku…</span>
-          <span id="progressTimer">0:00</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-        <div class="progress-note" id="progressNote">
-          Nahrávku teď zpracováváme. U delších souborů to běžně trvá desítky sekund – stránku prosím nezavírejte.
-        </div>
-      </div>
-
-      <div class="status" id="status"></div>
+      <button id="btnNew" class="btn subtle" type="button">Nový přepis</button>
     </div>
 
-    <div class="card result-card" id="resultCard">
-      <div class="result-header">
-        <h2>Výsledek</h2>
-        <div class="result-actions">
-          <button class="secondary-btn" id="downloadBtn">Stáhnout .txt</button>
-          <button class="secondary-btn" id="copyBtn">Kopírovat text</button>
+    <div class="layout">
+      <aside>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Zdroj a režim</h2>
+          </div>
+          <div class="panel-body">
+            <label class="field-label" for="password">Přístupové heslo</label>
+            <div class="pwd-wrap">
+              <input type="password" id="password" placeholder="Heslo (uloží se v prohlížeči)" autocomplete="current-password" />
+              <button type="button" class="pwd-toggle" id="togglePwd">Zobrazit</button>
+            </div>
+
+            <label class="field-label">Audiosoubor</label>
+            <div class="drop" id="dropZone" role="button" tabindex="0">
+              <strong>Přetáhněte MP3 sem nebo klikněte</strong>
+              <small>MP3, M4A, WAV · doporučeno do cca 15 MB</small>
+              <div class="file-chip" id="fileChip">
+                <span id="fileName"></span>
+                <button type="button" id="clearFile">Odebrat</button>
+              </div>
+            </div>
+            <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav" hidden />
+
+            <div class="modes">
+              <button type="button" class="mode-btn active" data-mode="verbatim">
+                <strong>Doslovně</strong>
+                <span>Včetně rolí a zákulisí</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="summary">
+                <strong>Shrnutí</strong>
+                <span>Hlavní body a citace</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="both">
+                <strong>Doslovně + shrnutí</strong>
+                <span>Obě části pod sebou</span>
+              </button>
+            </div>
+
+            <button type="button" class="action-btn" id="submitBtn" disabled>Spustit přepis</button>
+
+            <div class="progress-box" id="progressBox">
+              <div class="progress-top">
+                <span id="progressStage">Odesílám nahrávku…</span>
+                <span class="progress-timer" id="progressTimer">0:00</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <p class="progress-note" id="progressNote">
+                U delších nahrávek to běžně trvá desítky sekund – stránku prosím nezavírejte.
+              </p>
+            </div>
+
+            <div class="status" id="status"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Redakční volby</h2>
+          </div>
+          <div class="panel-body">
+            <div class="opt-row">
+              <div>
+                <strong>Slovník názvů pro přepis</strong>
+                <small id="dictSummary">Zatím prázdný (lze doplnit v horní liště)</small>
+              </div>
+              <button type="button" class="btn subtle" id="openDictInline">Upravit</button>
+            </div>
+            <div class="opt-row">
+              <div>
+                <strong>Ukládat do historie prohlížeče</strong>
+                <small>Posledních 20 přepisů jen ve vašem zařízení</small>
+              </div>
+              <input type="checkbox" id="saveHistory" checked />
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="panel sheet">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <h2>Přepis</h2>
+            <span class="pill-tag" id="activeModeTag">Doslovně</span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn subtle" id="toggleSearch" disabled>Hledat</button>
+            <button type="button" class="btn subtle" id="downloadBtn" disabled>Exportovat .txt</button>
+            <button type="button" class="btn primary" id="copyBtn" disabled>Kopírovat</button>
+          </div>
         </div>
-      </div>
-      <div class="result-notice" id="resultNotice"></div>
-      <div class="result-text" id="resultText"></div>
+
+        <div class="search-bar" id="searchBar" hidden>
+          <input type="search" id="searchInput" placeholder="Hledat jméno, místo nebo výrok…" />
+          <span id="searchCount" class="title-sub">0 shod</span>
+        </div>
+
+        <div class="notice" id="noticeBox" hidden></div>
+
+        <div class="sheet-body">
+          <div class="empty" id="emptyState">
+            <h3>Tady se zobrazí přepis</h3>
+            <p>Nahrajte MP3 vlevo a zvolte režim. Primárně běží doslovný přepis s rozlišením rolí Redaktor / Respondent.</p>
+          </div>
+          <div class="result-turns" id="resultBody" hidden></div>
+        </div>
+
+        <div class="sheet-foot">
+          <span id="wordCount">0 slov</span>
+          <span id="speakerCount">0 rolí</span>
+          <span class="right" id="modelInfo">Připraveno</span>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
+
+  <main class="wrap" id="viewHistory" hidden>
+    <div class="titlebar">
+      <div>
+        <h1>Historie přepisů</h1>
+        <p class="title-sub">Uloženo pouze v tomto prohlížeči</p>
+      </div>
+      <button type="button" class="btn subtle" id="clearHistory">Vymazat vše</button>
+    </div>
+    <section class="panel">
+      <div class="hist-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <div class="dlg-head">
+      <h2 id="dlgTitle"></h2>
+      <button type="button" class="btn subtle" id="dlgClose">Zavřít</button>
+    </div>
+    <div id="dlgBody"></div>
+  </dialog>
 
   <script>
     const WORKER_URL = "https://gemini-prepis.viktor-tamayo.workers.dev";
+    const HISTORY_KEY = "tamayo_prepis_history_v1";
+    const DICT_KEY = "tamayo_prepis_dict_v1";
+    const PWD_KEY = "prepis_password";
 
-    const passwordInput = document.getElementById("password");
-    const dropZone = document.getElementById("dropZone");
-    const fileInput = document.getElementById("fileInput");
-    const fileNameEl = document.getElementById("fileName");
-    const modeBtns = document.querySelectorAll(".mode-btn");
-    const submitBtn = document.getElementById("submitBtn");
-    const progressBox = document.getElementById("progressBox");
-    const progressStage = document.getElementById("progressStage");
-    const progressTimer = document.getElementById("progressTimer");
-    const progressFill = document.getElementById("progressFill");
-    const progressNote = document.getElementById("progressNote");
-    const statusEl = document.getElementById("status");
-    const resultCard = document.getElementById("resultCard");
-    const resultNotice = document.getElementById("resultNotice");
-    const resultText = document.getElementById("resultText");
-    const copyBtn = document.getElementById("copyBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
+    const $ = (id) => document.getElementById(id);
 
     let selectedFile = null;
     let selectedMode = "verbatim";
-    let timerInterval = null;
+    let plainText = "";
+    let lastModelUsed = "";
+    let timerId = null;
 
-    passwordInput.value = localStorage.getItem("prepis_password") || "";
-    passwordInput.addEventListener("input", () => {
-      localStorage.setItem("prepis_password", passwordInput.value);
-    });
+    const modeLabels = {
+      verbatim: "Doslovně",
+      summary: "Shrnutí",
+      both: "Doslovně + shrnutí",
+    };
 
-    modeBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        modeBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedMode = btn.dataset.mode;
-      });
+    // Heslo
+    $("password").value = localStorage.getItem(PWD_KEY) || "";
+    $("password").addEventListener("input", () => {
+      localStorage.setItem(PWD_KEY, $("password").value);
     });
-
-    dropZone.addEventListener("click", () => fileInput.click());
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("dragover");
-    });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("dragover");
-      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-    });
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files.length) handleFile(fileInput.files[0]);
+    $("togglePwd").addEventListener("click", () => {
+      const isPwd = $("password").type === "password";
+      $("password").type = isPwd ? "text" : "password";
+      $("togglePwd").textContent = isPwd ? "Skrýt" : "Zobrazit";
     });
 
-    function handleFile(file) {
-      selectedFile = file;
-      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-      fileNameEl.textContent = `${file.name} (${sizeMB} MB)`;
-      submitBtn.disabled = false;
-      statusEl.textContent = "";
-      statusEl.classList.remove("error");
+    // Slovník názvů
+    function getDict() {
+      return localStorage.getItem(DICT_KEY) || "";
+    }
+    function refreshDictSummary() {
+      const items = getDict().split(/\n|,/).map((s) => s.trim()).filter(Boolean);
+      $("dictSummary").textContent = items.length
+        ? `${items.length} položek (${items.slice(0, 3).join(", ")}${items.length > 3 ? "…" : ""})`
+        : "Zatím prázdný (lze doplnit v horní liště)";
+    }
+    refreshDictSummary();
+
+    function openDictDialog() {
+      $("dlgTitle").textContent = "Slovník názvů a jmen";
+      $("dlgBody").innerHTML = `
+        <p class="title-sub">Jeden název nebo jméno na řádek (např. Jagüey Grande, Guacanayabo, RVHP, Michal Žák). Vloží se jako vodítko do požadavku.</p>
+        <textarea id="dictArea" placeholder="Jagüey Grande&#10;RVHP">${escapeHtml(getDict())}</textarea>
+        <button type="button" class="btn primary" id="saveDict">Uložit slovník</button>
+      `;
+      $("dlg").showModal();
+      $("saveDict").onclick = () => {
+        localStorage.setItem(DICT_KEY, $("dictArea").value.trim());
+        refreshDictSummary();
+        $("dlg").close();
+      };
     }
 
-    function formatElapsed(sec) {
+    $("btnDictionary").onclick = openDictDialog;
+    $("openDictInline").onclick = openDictDialog;
+
+    $("btnHelp").onclick = () => {
+      $("dlgTitle").textContent = "Nápověda";
+      $("dlgBody").innerHTML = `
+        <p style="margin-bottom:10px;">1. Zadejte přístupové heslo a nahrajte MP3 (u delších nahrávek doporučujeme cca do 15 MB).</p>
+        <p style="margin-bottom:10px;">2. Výchozí režim <strong>Doslovně</strong> zachovává role Redaktor / Respondent i zákulisní poznámky.</p>
+        <p style="margin-bottom:10px;">3. Do <strong>Slovníku názvů</strong> můžete přidat specifická jména nebo lokality.</p>
+        <p class="title-sub">Před zveřejněním vždy zkontrolujte jména, cizí názvy a čísla.</p>
+      `;
+      $("dlg").showModal();
+    };
+    $("dlgClose").onclick = () => $("dlg").close();
+
+    // Přepínání pohledů
+    $("tabWork").onclick = () => {
+      $("viewWork").hidden = false;
+      $("viewHistory").hidden = true;
+      $("tabWork").classList.add("selected");
+      $("tabHistory").classList.remove("selected");
+    };
+
+    $("tabHistory").onclick = () => {
+      $("viewWork").hidden = true;
+      $("viewHistory").hidden = false;
+      $("tabHistory").classList.add("selected");
+      $("tabWork").classList.remove("selected");
+      renderHistory();
+    };
+
+    // Režimy
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMode = btn.dataset.mode;
+        $("activeModeTag").textContent = modeLabels[selectedMode];
+      };
+    });
+
+    // Soubor
+    $("dropZone").onclick = () => $("fileInput").click();
+    $("dropZone").onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        $("fileInput").click();
+      }
+    };
+    $("dropZone").ondragover = (e) => { e.preventDefault(); $("dropZone").classList.add("over"); };
+    $("dropZone").ondragleave = () => $("dropZone").classList.remove("over");
+    $("dropZone").ondrop = (e) => {
+      e.preventDefault();
+      $("dropZone").classList.remove("over");
+      if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+    };
+    $("fileInput").onchange = () => {
+      if ($("fileInput").files.length) setFile($("fileInput").files[0]);
+    };
+    $("clearFile").onclick = (e) => {
+      e.stopPropagation();
+      selectedFile = null;
+      $("fileInput").value = "";
+      $("fileChip").style.display = "none";
+      $("submitBtn").disabled = true;
+    };
+
+    function setFile(file) {
+      selectedFile = file;
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      $("fileName").textContent = `${file.name} · ${mb} MB`;
+      $("fileChip").style.display = "flex";
+      $("docTitle").textContent = file.name.replace(/\.[^.]+$/, "");
+      $("submitBtn").disabled = false;
+      setStatus("", "");
+    }
+
+    function setStatus(text, cls) {
+      $("status").textContent = text;
+      $("status").className = "status" + (cls ? " " + cls : "");
+    }
+
+    function formatClock(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
     function startProgress() {
-      const startedAt = Date.now();
-      progressBox.style.display = "block";
-      progressFill.style.width = "15%";
-      progressStage.textContent = "Odesílám nahrávku…";
-      progressTimer.textContent = "0:00";
+      const t0 = Date.now();
+      $("progressBox").style.display = "block";
+      $("progressFill").style.width = "15%";
+      $("progressStage").textContent = "Odesílám nahrávku…";
+      $("progressTimer").textContent = "0:00";
 
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        const sec = Math.floor((Date.now() - startedAt) / 1000);
-        progressTimer.textContent = formatElapsed(sec);
-
-        if (sec < 5) {
-          progressStage.textContent = "Odesílám nahrávku…";
-          progressFill.style.width = "22%";
-        } else if (sec < 18) {
-          progressStage.textContent = "Poslouchám a přepisuji…";
-          progressFill.style.width = "52%";
-        } else if (sec < 45) {
-          progressStage.textContent = "Dokončuji text a rozlišení mluvčích…";
-          progressFill.style.width = "78%";
-          progressNote.textContent =
-            "Pořád se pracuje. U delších nahrávek nebo při špičce může přepis trvat i déle než minutu.";
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        const s = Math.floor((Date.now() - t0) / 1000);
+        $("progressTimer").textContent = formatClock(s);
+        if (s < 6) {
+          $("progressStage").textContent = "Odesílám nahrávku…";
+          $("progressFill").style.width = "24%";
+        } else if (s < 20) {
+          $("progressStage").textContent = "Poslouchám a přepisuji…";
+          $("progressFill").style.width = "54%";
+        } else if (s < 45) {
+          $("progressStage").textContent = "Rozlišuji role a interpunkci…";
+          $("progressFill").style.width = "78%";
+          $("progressNote").textContent = "Pořád se pracuje – stránku prosím nezavírejte.";
         } else {
-          progressStage.textContent = "Ještě chvilku strpení, zkouším to dotáhnout…";
-          progressFill.style.width = "90%";
-          progressNote.textContent =
-            "Pokud je služba zrovna vytížená, může to chvíli trvat. Jakmile bude text hotový, sám se zobrazí níže.";
+          $("progressStage").textContent = "Dokončuji přepis…";
+          $("progressFill").style.width = "90%";
+          $("progressNote").textContent = "Při špičce může zpracování trvat déle než minutu.";
         }
       }, 500);
     }
 
-    function stopProgress(completed) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      if (completed) {
-        progressFill.style.width = "100%";
-        setTimeout(() => {
-          progressBox.style.display = "none";
-        }, 500);
+    function stopProgress(ok) {
+      clearInterval(timerId);
+      timerId = null;
+      if (ok) {
+        $("progressFill").style.width = "100%";
+        setTimeout(() => { $("progressBox").style.display = "none"; }, 400);
       } else {
-        progressBox.style.display = "none";
+        $("progressBox").style.display = "none";
       }
     }
 
-    submitBtn.addEventListener("click", async () => {
+    // Odeslání
+    $("submitBtn").onclick = async () => {
       if (!selectedFile) return;
-
-      const pwd = passwordInput.value.trim();
+      const pwd = $("password").value.trim();
       if (!pwd) {
-        statusEl.textContent = "Zadej prosím přístupové heslo.";
-        statusEl.classList.add("error");
+        setStatus("Zadejte prosím přístupové heslo.", "err");
         return;
       }
 
-      submitBtn.disabled = true;
-      statusEl.classList.remove("error");
-      statusEl.textContent = "";
-      resultCard.style.display = "none";
-      resultNotice.style.display = "none";
+      $("submitBtn").disabled = true;
+      setStatus("", "");
+      $("noticeBox").hidden = true;
       startProgress();
 
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("mode", selectedMode);
+      const fd = new FormData();
+      fd.append("file", selectedFile);
+      fd.append("mode", selectedMode);
+      const dict = getDict();
+      if (dict) fd.append("glossary", dict);
 
       try {
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "X-App-Password": pwd },
-          body: formData,
+          body: fd,
         });
-
-        const rawText = await res.text();
+        const raw = await res.text();
         let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch {
+        try { data = JSON.parse(raw); } catch {
           throw new Error(`Server vrátil neplatný formát (HTTP ${res.status}).`);
         }
-
-        if (!res.ok) {
-          throw new Error(data.error || `Nastala chyba při přepisu (HTTP ${res.status}).`);
-        }
+        if (!res.ok) throw new Error(data.error || `Chyba přepisu (HTTP ${res.status}).`);
 
         stopProgress(true);
-        resultText.textContent = data.text;
+        plainText = data.text || "";
+        lastModelUsed = data.modelUsed || "";
+        renderResult(plainText, "");
 
-        if (data.modelUsed && data.modelUsed.includes("lite")) {
-          resultNotice.textContent =
-            "Přepis byl dokončen v úsporném režimu (služba byla zrovna vytížená). U jmen, cizích názvů a čísel raději udělejte rychlou kontrolu.";
-          resultNotice.style.display = "block";
+        if (lastModelUsed.includes("lite")) {
+          $("noticeBox").textContent =
+            "Přepis dokončen v úsporném režimu (služba byla vytížená). U jmen, cizích názvů a čísel udělejte rychlou kontrolu.";
+          $("noticeBox").hidden = false;
         }
 
-        resultCard.style.display = "block";
-        statusEl.textContent = "Hotovo.";
+        $("modelInfo").textContent = lastModelUsed ? `Režim: ${modeLabels[selectedMode]}` : "Hotovo";
+        setStatus("Hotovo.", "ok");
+
+        if ($("saveHistory").checked) {
+          saveToHistory({
+            id: crypto.randomUUID(),
+            title: $("docTitle").textContent,
+            mode: selectedMode,
+            created: new Date().toISOString(),
+            text: plainText,
+            modelUsed: lastModelUsed,
+          });
+        }
       } catch (err) {
         stopProgress(false);
-        statusEl.textContent = err.message;
-        statusEl.classList.add("error");
+        setStatus(err.message, "err");
       } finally {
-        submitBtn.disabled = false;
+        $("submitBtn").disabled = false;
       }
-    });
+    };
 
-    copyBtn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(resultText.textContent);
-      const original = copyBtn.textContent;
-      copyBtn.textContent = "Zkopírováno!";
-      setTimeout(() => (copyBtn.textContent = original), 2000);
-    });
+    function renderResult(text, query) {
+      $("emptyState").hidden = true;
+      $("resultBody").hidden = false;
+      $("toggleSearch").disabled = !text;
+      $("downloadBtn").disabled = !text;
+      $("copyBtn").disabled = !text;
 
-    downloadBtn.addEventListener("click", () => {
-      const baseName = (selectedFile?.name || "prepis").replace(/\.[^.]+$/, "");
-      const blob = new Blob([resultText.textContent], { type: "text/plain;charset=utf-8" });
+      const blocks = text.split(/\n{2,}/);
+      const rolesFound = new Set();
+      let matches = 0;
+      const q = (query || "").trim().toLowerCase();
+
+      const html = blocks.map((block) => {
+        const t = block.trim();
+        if (!t) return "";
+        if (t === "---") return `<hr class="hr-sep" />`;
+
+        const m = t.match(/^(Redaktor|Redaktorka|Respondent\s*\d*|Neznámý mluvčí):\s*([\s\S]*)$/i);
+        let roleHtml = "";
+        let body = t;
+
+        if (m) {
+          const roleName = m[1];
+          rolesFound.add(roleName.toLowerCase());
+          const isUnknown = /neznámý/i.test(roleName);
+          roleHtml = `<span class="role ${isUnknown ? "unknown" : ""}">${escapeHtml(roleName)}:</span>`;
+          body = m[2];
+        }
+
+        if (q) {
+          const lower = t.toLowerCase();
+          let pos = 0;
+          while ((pos = lower.indexOf(q, pos)) !== -1) {
+            matches++;
+            pos += q.length;
+          }
+          body = highlightText(body, query.trim());
+        } else {
+          body = escapeHtml(body);
+        }
+
+        return `<div class="turn">${roleHtml}${body}</div>`;
+      }).join("");
+
+      $("resultBody").innerHTML = html;
+      const words = (text.trim().match(/\S+/g) || []).length;
+      $("wordCount").textContent = `${words} slov`;
+      $("speakerCount").textContent = `${rolesFound.size} ${rolesFound.size === 1 ? "role" : "rolí"}`;
+      if (q) $("searchCount").textContent = `${matches} shod`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function highlightText(text, q) {
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`(${escapedQ})`, "gi");
+      return escapeHtml(text).replace(re, "<mark>$1</mark>");
+    }
+
+    // Vyhledávání
+    $("toggleSearch").onclick = () => {
+      $("searchBar").hidden = !$("searchBar").hidden;
+      if (!$("searchBar").hidden) $("searchInput").focus();
+    };
+    $("searchInput").oninput = () => renderResult(plainText, $("searchInput").value);
+
+    // Kopírování a export
+    $("copyBtn").onclick = async () => {
+      await navigator.clipboard.writeText(plainText);
+      const orig = $("copyBtn").textContent;
+      $("copyBtn").textContent = "Zkopírováno";
+      setTimeout(() => { $("copyBtn").textContent = orig; }, 1600);
+    };
+
+    $("downloadBtn").onclick = () => {
+      const base = ($("docTitle").textContent || "prepis").replace(/[\\/:*?"<>|]/g, "_");
+      const blob = new Blob([plainText], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${baseName}-${selectedMode}.txt`;
+      a.download = `${base}-${selectedMode}.txt`;
       a.click();
       URL.revokeObjectURL(url);
-    });
+    };
+
+    // Nový přepis
+    $("btnNew").onclick = () => {
+      plainText = "";
+      lastModelUsed = "";
+      selectedFile = null;
+      $("fileInput").value = "";
+      $("fileChip").style.display = "none";
+      $("submitBtn").disabled = true;
+      $("docTitle").textContent = "Nový přepis";
+      $("resultBody").hidden = true;
+      $("emptyState").hidden = false;
+      $("noticeBox").hidden = true;
+      $("toggleSearch").disabled = true;
+      $("downloadBtn").disabled = true;
+      $("copyBtn").disabled = true;
+      $("wordCount").textContent = "0 slov";
+      $("speakerCount").textContent = "0 rolí";
+      $("modelInfo").textContent = "Připraveno";
+      setStatus("", "");
+    };
+
+    // Historie
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveToHistory(entry) {
+      const list = [entry, ...loadHistory()].slice(0, 20);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      if (!list.length) {
+        $("historyList").innerHTML = `<p class="title-sub" style="padding:18px 0;">Zatím tu není žádný uložený přepis.</p>`;
+        return;
+      }
+      $("historyList").innerHTML = list.map((item) => `
+        <div class="hist-item">
+          <div>
+            <strong>${escapeHtml(item.title)}</strong>
+            <small>${new Date(item.created).toLocaleString("cs-CZ")} · ${escapeHtml(modeLabels[item.mode] || item.mode)}</small>
+          </div>
+          <button type="button" class="btn subtle" data-open="${item.id}">Otevřít</button>
+        </div>
+      `).join("");
+
+      $("historyList").querySelectorAll("[data-open]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = loadHistory().find((x) => x.id === btn.dataset.open);
+          if (!item) return;
+          plainText = item.text;
+          lastModelUsed = item.modelUsed || "";
+          selectedMode = item.mode || "verbatim";
+          $("docTitle").textContent = item.title;
+          $("activeModeTag").textContent = modeLabels[selectedMode];
+          $("tabWork").click();
+          renderResult(plainText, "");
+        };
+      });
+    }
+
+    $("clearHistory").onclick = () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    };
   </script>
 </body>
 </html>
