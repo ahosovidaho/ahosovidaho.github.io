@@ -620,6 +620,9 @@
     }
 
     .stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .stats .quota { flex-basis: 100%; text-align: center; }
+    .stats .quota.high, .stats .quota.high strong { color: #9a5b00; }
+    .stats .quota.full, .stats .quota.full strong { color: #b42318; }
 
     /* Modal */
     dialog {
@@ -838,7 +841,7 @@
     </section>
   </main>
 
-  <footer class="wrap stats" id="stats" title="Počítá dokončené přepisy jen v tomto prohlížeči"></footer>
+  <footer class="wrap stats" id="stats" title="Dokončené přepisy ze všech zařízení"></footer>
 
   <dialog id="dlg">
     <div class="dlg-head">
@@ -854,7 +857,6 @@
     const DICT_KEY = "tamayo_prepis_dict_v1";
     const PWD_KEY = "prepis_password";
     const SAVE_KEY = "tamayo_prepis_save_history_v1";
-    const STATS_KEY = "tamayo_prepis_stats_v1";
 
     const $ = (id) => document.getElementById(id);
 
@@ -1093,8 +1095,6 @@
         stopProgress(true);
         showResult({ text: data.text || "", modelUsed: data.modelUsed || "", mode, title });
 
-        if (data.text) countTranscript();
-
         let saved = true;
         if ($("saveHistory").checked) {
           saved = saveToHistory({
@@ -1117,6 +1117,7 @@
           activeRequest = null;
           $("submitBtn").disabled = !selectedFile;
         }
+        loadStats();
       }
     };
 
@@ -1309,76 +1310,73 @@
       renderHistory();
     };
 
-    // Počítadlo: počty po dnech a čas posledního přepisu, žádné názvy ani texty
-    function dayKey(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    // Počítadlo: společné pro všechna zařízení, čísla vrací Worker
+    function formatTime(d) {
+      return d.toLocaleTimeString("cs-CZ", { hour: "numeric", minute: "2-digit" });
     }
 
-    function addToStats(stats, date) {
-      const key = dayKey(date);
-      stats.days[key] = (stats.days[key] || 0) + 1;
-      if (!stats.last || date > new Date(stats.last)) stats.last = date.toISOString();
-    }
-
-    function loadStats() {
-      try {
-        const stats = JSON.parse(localStorage.getItem(STATS_KEY));
-        if (stats && stats.days) return stats;
-      } catch {}
-      return { days: {}, last: null };
-    }
-
-    function saveStats(stats) {
-      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
-    }
-
-    function countTranscript() {
-      const stats = loadStats();
-      addToStats(stats, new Date());
-      saveStats(stats);
-      renderStats();
-    }
-
-    function formatLast(iso) {
-      if (!iso) return "zatím žádný";
-      const d = new Date(iso);
+    function formatLast(ts) {
+      if (!ts) return "zatím žádný";
+      const d = new Date(ts);
       const now = new Date();
       const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-      const time = d.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
-      if (dayKey(d) === dayKey(now)) return `dnes ${time}`;
-      if (dayKey(d) === dayKey(yesterday)) return `včera ${time}`;
-      return `${d.toLocaleDateString("cs-CZ")} ${time}`;
+      if (d.toDateString() === now.toDateString()) return `dnes ${formatTime(d)}`;
+      if (d.toDateString() === yesterday.toDateString()) return `včera ${formatTime(d)}`;
+      return `${d.toLocaleDateString("cs-CZ")} ${formatTime(d)}`;
     }
 
-    function renderStats() {
-      const { days, last } = loadStats();
+    let statsCall = 0;
+
+    async function loadStats() {
+      const call = ++statsCall;
+      const show = (html) => { if (call === statsCall) $("stats").innerHTML = html; };
+      const pwd = $("password").value.trim();
+      if (!pwd) return show("Počítadlo se zobrazí po zadání hesla.");
+
       const now = new Date();
-      const today = dayKey(now);
-      // Týden začíná pondělím
-      const monday = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)));
-      const sum = (from) => Object.entries(days).reduce((n, [day, count]) => (day >= from && day <= today ? n + count : n), 0);
-      const items = [
-        ["Dnes", sum(today)],
-        ["Tento týden", sum(monday)],
-        ["Tento měsíc", sum(today.slice(0, 8) + "01")],
-        ["Letos", sum(today.slice(0, 5) + "01-01")],
-        ["Poslední přepis", formatLast(last)],
-      ];
-      $("stats").innerHTML = items.map(([label, value]) => `<span>${label}: <strong>${escapeHtml(value)}</strong></span>`).join("");
+      const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+      const params = new URLSearchParams({
+        day: +new Date(y, m, d),
+        // Týden začíná pondělím
+        week: +new Date(y, m, d - ((now.getDay() + 6) % 7)),
+        month: +new Date(y, m, 1),
+        year: +new Date(y, 0, 1),
+      });
+
+      try {
+        const res = await fetch(`${WORKER_URL}/?${params}`, { headers: { "X-App-Password": pwd } });
+        if (res.status === 401) return show("Počítadlo se zobrazí po zadání správného hesla.");
+        if (!res.ok) throw new Error(res.status);
+        const stats = await res.json();
+        show(stats.enabled ? statsHtml(stats) : "Počítadlo zatím není zapnuté.");
+      } catch {
+        show("Počítadlo teď není dostupné.");
+      }
     }
 
-    // Při prvním spuštění se započítají přepisy, které už jsou v historii
-    if (!localStorage.getItem(STATS_KEY)) {
-      const stats = loadStats();
-      loadHistory().forEach((item) => {
-        const created = new Date(item.created);
-        if (!isNaN(created)) addToStats(stats, created);
-      });
-      saveStats(stats);
+    function statsHtml(stats) {
+      const item = (label, value) => `<span>${label}: <strong>${escapeHtml(value)}</strong></span>`;
+      const { requests, limit } = stats;
+      const level = !limit || requests < limit * 0.8 ? "" : requests < limit ? " high" : " full";
+      const notes = [];
+      if (stats.fallback) notes.push(`záložní model ${stats.fallback}×`);
+      if (stats.rejected) notes.push(`odmítnuto kvůli limitu ${stats.rejected}×`);
+      return [
+        item("Dnes", stats.day),
+        item("Tento týden", stats.week),
+        item("Tento měsíc", stats.month),
+        item("Letos", stats.year),
+        item("Poslední přepis", formatLast(stats.last)),
+        `<span class="quota${level}">Požadavky na Gemini od ${formatTime(new Date(stats.quotaSince))}: ` +
+          `<strong>${escapeHtml(limit ? `${requests} z ${limit}` : requests)}</strong>` +
+          `${notes.length ? ` · ${escapeHtml(notes.join(" · "))}` : ""}</span>`,
+      ].join("");
     }
-    renderStats();
-    // Po návratu na kartu přepočítat (nový den, přepis v jiné kartě)
-    window.addEventListener("focus", renderStats);
+
+    $("password").addEventListener("change", loadStats);
+    // Po návratu na kartu načíst znovu (nový den, přepis z jiného zařízení)
+    window.addEventListener("focus", loadStats);
+    loadStats();
   </script>
 </body>
 </html>
