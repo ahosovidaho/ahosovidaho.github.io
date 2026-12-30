@@ -900,7 +900,7 @@ const MINI_CHAMPIONSHIPS = [
 ];
 function miniLabel(s, season){ return (s.labels && s.labels[season ?? currentSeason]) || s.label; }
 
-// Kalendář 2027 (schválený 29. 12. 2026). Pořadí v kole: Gr.4 → Formule → IMSA → Bazarovky → Shuffle.
+// Kalendář 2027 (schválený 29. 12. 2026, 30. 12. Formule 5 → Yas Marina, sladěno se zadanými závody). Pořadí v kole: Gr.4 → Formule → IMSA → Bazarovky → Shuffle.
 const CALENDAR_2027 = {
   series: ['Gr.4','Formule SF23','IMSA','Bazarovky','Shuffle race'],
   rules:  ['BoP','bez úprav','tuning, max 800 PP','bez úprav, max 150 000 Cr','náhodná auta'],
@@ -908,8 +908,8 @@ const CALENDAR_2027 = {
     ['Brands Hatch GP','Interlagos','SUGO','Tsukuba','Daytona Road Course'],
     ['Alsace Village','Monza','Fuji','Goodwood','Kyoto Yamagiwa'],
     ['Red Bull Ring Short','Nürburgring GP','Red Bull Ring','Trial Mountain','Deep Forest'],
-    ['Autumn Ring West','Gilles Villeneuve','Barcelona GP','Watkins Glen Long','Tokyo Expressway South'],
-    ['Bathurst','Barcelona bez šikany','Spa-Francorchamps','Lago Maggiore Full','Suzuka'],
+    ['Autumn Ring West','Gilles Villeneuve','Barcelona bez šikany','Watkins Glen Long','Tokyo Expressway South'],
+    ['Bathurst','Yas Marina','Spa-Francorchamps','Lago Maggiore Full Reverse','Suzuka'],
   ]
 };
 
