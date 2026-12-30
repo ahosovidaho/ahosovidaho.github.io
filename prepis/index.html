@@ -608,6 +608,19 @@
     .hist-item strong { display: block; font-size: 0.96rem; }
     .hist-item small { color: var(--muted); font-size: 0.81rem; }
 
+    /* Počítadlo */
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 20px;
+      padding: 14px 0 26px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
     /* Modal */
     dialog {
       margin: auto;
@@ -825,6 +838,8 @@
     </section>
   </main>
 
+  <footer class="wrap stats" id="stats" title="Počítá dokončené přepisy jen v tomto prohlížeči"></footer>
+
   <dialog id="dlg">
     <div class="dlg-head">
       <h2 id="dlgTitle"></h2>
@@ -839,6 +854,7 @@
     const DICT_KEY = "tamayo_prepis_dict_v1";
     const PWD_KEY = "prepis_password";
     const SAVE_KEY = "tamayo_prepis_save_history_v1";
+    const STATS_KEY = "tamayo_prepis_stats_v1";
 
     const $ = (id) => document.getElementById(id);
 
@@ -1077,6 +1093,8 @@
         stopProgress(true);
         showResult({ text: data.text || "", modelUsed: data.modelUsed || "", mode, title });
 
+        if (data.text) countTranscript();
+
         let saved = true;
         if ($("saveHistory").checked) {
           saved = saveToHistory({
@@ -1290,6 +1308,77 @@
       localStorage.removeItem(HISTORY_KEY);
       renderHistory();
     };
+
+    // Počítadlo: počty po dnech a čas posledního přepisu, žádné názvy ani texty
+    function dayKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function addToStats(stats, date) {
+      const key = dayKey(date);
+      stats.days[key] = (stats.days[key] || 0) + 1;
+      if (!stats.last || date > new Date(stats.last)) stats.last = date.toISOString();
+    }
+
+    function loadStats() {
+      try {
+        const stats = JSON.parse(localStorage.getItem(STATS_KEY));
+        if (stats && stats.days) return stats;
+      } catch {}
+      return { days: {}, last: null };
+    }
+
+    function saveStats(stats) {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+    }
+
+    function countTranscript() {
+      const stats = loadStats();
+      addToStats(stats, new Date());
+      saveStats(stats);
+      renderStats();
+    }
+
+    function formatLast(iso) {
+      if (!iso) return "zatím žádný";
+      const d = new Date(iso);
+      const now = new Date();
+      const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      const time = d.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+      if (dayKey(d) === dayKey(now)) return `dnes ${time}`;
+      if (dayKey(d) === dayKey(yesterday)) return `včera ${time}`;
+      return `${d.toLocaleDateString("cs-CZ")} ${time}`;
+    }
+
+    function renderStats() {
+      const { days, last } = loadStats();
+      const now = new Date();
+      const today = dayKey(now);
+      // Týden začíná pondělím
+      const monday = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)));
+      const sum = (from) => Object.entries(days).reduce((n, [day, count]) => (day >= from && day <= today ? n + count : n), 0);
+      const items = [
+        ["Dnes", sum(today)],
+        ["Tento týden", sum(monday)],
+        ["Tento měsíc", sum(today.slice(0, 8) + "01")],
+        ["Letos", sum(today.slice(0, 5) + "01-01")],
+        ["Poslední přepis", formatLast(last)],
+      ];
+      $("stats").innerHTML = items.map(([label, value]) => `<span>${label}: <strong>${escapeHtml(value)}</strong></span>`).join("");
+    }
+
+    // Při prvním spuštění se započítají přepisy, které už jsou v historii
+    if (!localStorage.getItem(STATS_KEY)) {
+      const stats = loadStats();
+      loadHistory().forEach((item) => {
+        const created = new Date(item.created);
+        if (!isNaN(created)) addToStats(stats, created);
+      });
+      saveStats(stats);
+    }
+    renderStats();
+    // Po návratu na kartu přepočítat (nový den, přepis v jiné kartě)
+    window.addEventListener("focus", renderStats);
   </script>
 </body>
 </html>
