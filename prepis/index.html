@@ -608,6 +608,22 @@
     .hist-item strong { display: block; font-size: 0.96rem; }
     .hist-item small { color: var(--muted); font-size: 0.81rem; }
 
+    /* Počítadlo */
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 20px;
+      padding: 14px 0 26px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .stats .quota { flex-basis: 100%; text-align: center; }
+    .stats .quota.high, .stats .quota.high strong { color: #9a5b00; }
+    .stats .quota.full, .stats .quota.full strong { color: #b42318; }
+
     /* Modal */
     dialog {
       margin: auto;
@@ -824,6 +840,8 @@
       <div class="hist-list" id="historyList"></div>
     </section>
   </main>
+
+  <footer class="wrap stats" id="stats" title="Dokončené přepisy ze všech zařízení"></footer>
 
   <dialog id="dlg">
     <div class="dlg-head">
@@ -1099,6 +1117,7 @@
           activeRequest = null;
           $("submitBtn").disabled = !selectedFile;
         }
+        loadStats();
       }
     };
 
@@ -1290,6 +1309,74 @@
       localStorage.removeItem(HISTORY_KEY);
       renderHistory();
     };
+
+    // Počítadlo: společné pro všechna zařízení, čísla vrací Worker
+    function formatTime(d) {
+      return d.toLocaleTimeString("cs-CZ", { hour: "numeric", minute: "2-digit" });
+    }
+
+    function formatLast(ts) {
+      if (!ts) return "zatím žádný";
+      const d = new Date(ts);
+      const now = new Date();
+      const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      if (d.toDateString() === now.toDateString()) return `dnes ${formatTime(d)}`;
+      if (d.toDateString() === yesterday.toDateString()) return `včera ${formatTime(d)}`;
+      return `${d.toLocaleDateString("cs-CZ")} ${formatTime(d)}`;
+    }
+
+    let statsCall = 0;
+
+    async function loadStats() {
+      const call = ++statsCall;
+      const show = (html) => { if (call === statsCall) $("stats").innerHTML = html; };
+      const pwd = $("password").value.trim();
+      if (!pwd) return show("Počítadlo se zobrazí po zadání hesla.");
+
+      const now = new Date();
+      const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+      const params = new URLSearchParams({
+        day: +new Date(y, m, d),
+        // Týden začíná pondělím
+        week: +new Date(y, m, d - ((now.getDay() + 6) % 7)),
+        month: +new Date(y, m, 1),
+        year: +new Date(y, 0, 1),
+      });
+
+      try {
+        const res = await fetch(`${WORKER_URL}/?${params}`, { headers: { "X-App-Password": pwd } });
+        if (res.status === 401) return show("Počítadlo se zobrazí po zadání správného hesla.");
+        if (!res.ok) throw new Error(res.status);
+        const stats = await res.json();
+        show(stats.enabled ? statsHtml(stats) : "Počítadlo zatím není zapnuté.");
+      } catch {
+        show("Počítadlo teď není dostupné.");
+      }
+    }
+
+    function statsHtml(stats) {
+      const item = (label, value) => `<span>${label}: <strong>${escapeHtml(value)}</strong></span>`;
+      const { requests, limit } = stats;
+      const level = !limit || requests < limit * 0.8 ? "" : requests < limit ? " high" : " full";
+      const notes = [];
+      if (stats.fallback) notes.push(`záložní model ${stats.fallback}×`);
+      if (stats.rejected) notes.push(`odmítnuto kvůli limitu ${stats.rejected}×`);
+      return [
+        item("Dnes", stats.day),
+        item("Tento týden", stats.week),
+        item("Tento měsíc", stats.month),
+        item("Letos", stats.year),
+        item("Poslední přepis", formatLast(stats.last)),
+        `<span class="quota${level}">Požadavky na Gemini od ${formatTime(new Date(stats.quotaSince))}: ` +
+          `<strong>${escapeHtml(limit ? `${requests} z ${limit}` : requests)}</strong>` +
+          `${notes.length ? ` · ${escapeHtml(notes.join(" · "))}` : ""}</span>`,
+      ].join("");
+    }
+
+    $("password").addEventListener("change", loadStats);
+    // Po návratu na kartu načíst znovu (nový den, přepis z jiného zařízení)
+    window.addEventListener("focus", loadStats);
+    loadStats();
   </script>
 </body>
 </html>
